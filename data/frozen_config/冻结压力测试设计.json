@@ -1,0 +1,137 @@
+{
+  "created_at": "2026-11-29T15:10:59+08:00",
+  "preserved_manifest_entries": 35,
+  "frozen_inputs": {
+    "03_实验结果/第六阶段/第六阶段SHA256清单.json": "cd2b26178fa6647218bb33879e6724af7b8f3dd9afe66bffe5c34023320ebbca",
+    "03_实验结果/第七阶段A/dev纯文本折外风险校准.csv": "1dfa82a966b057cb0489561d6bba771ddd2ba5a32c89a5e67ee030cb3cb7c8cf"
+  },
+  "phase6_main": "L080_burst_variable",
+  "budgets_pct": [
+    5,
+    10,
+    20
+  ],
+  "shifts": {
+    "original": 1.0,
+    "plus15": 1.15,
+    "plus30": 1.3,
+    "step": [
+      1.0,
+      1.15,
+      1.3
+    ]
+  },
+  "seeds": [
+    46061,
+    46062,
+    46063,
+    46064,
+    46065,
+    46066,
+    46067,
+    46068,
+    46069,
+    46070
+  ],
+  "scenes": [
+    "L045_poisson_near",
+    "L045_poisson_variable",
+    "L045_burst_near",
+    "L045_burst_variable",
+    "L080_poisson_near",
+    "L080_poisson_variable",
+    "L080_burst_near",
+    "L080_burst_variable",
+    "L110_poisson_near",
+    "L110_poisson_variable",
+    "L110_burst_near",
+    "L110_burst_variable"
+  ],
+  "policies": [
+    "fixed80",
+    "fixed85",
+    "fixed90",
+    "fixed95",
+    "queue_cost",
+    "all_edge",
+    "all_cloud",
+    "random",
+    "gain",
+    "adaptive",
+    "no_queue",
+    "no_deadline",
+    "no_budget",
+    "no_history",
+    "no_dynamic",
+    "adaptive_source"
+  ],
+  "ablations": {
+    "no_queue": "queue pressure = 0, queue wait and deadlines unchanged",
+    "no_deadline": "deadline pressure = 0, deadline gate unchanged",
+    "no_budget": "budget pressure = 0, reservation and cap unchanged",
+    "no_history": "dev residual quantiles only, zero EWMA excess",
+    "no_dynamic": "q = the original base 0.80, online residual shrinkage retained"
+  },
+  "budget_s": {
+    "5": 28.11065056425594,
+    "10": 56.22130112851188,
+    "20": 112.44260225702376
+  },
+  "nonstationary": {
+    "change_fractions": [
+      0.3333333333333333,
+      0.6666666666666666
+    ],
+    "horizon": "598 / scenario nominal arrival rate",
+    "transition": "integrate actual remaining work across clock changes; planner gets no profile"
+  },
+  "source_only": "Phase five frozen A gain and latency predictions, phase four A dev OOF residuals, recorded feature_ns + three A prediction costs; common phase six quality/cost gate",
+  "controller_cpu": "Reuse frozen phase six medians. Adaptive ablations/A share adaptive CPU, fixed P85 shares fixed P90 CPU. Source features vs encoder charged separately. Single-thread timing probe is descriptive only.",
+  "diagnostic": "one-step shadow choices on same full adaptive state and downstream independent ablation trajectories",
+  "bootstrap": {
+    "replicates": 4000,
+    "seed": 47061,
+    "unit": "common seed; average conditions within seed first",
+    "headline_metrics": [
+      "mean_comet",
+      "timely_comet",
+      "late_rate",
+      "budget_satisfied"
+    ],
+    "multiplicity": "descriptive intervals; no multiplicity adjustment"
+  },
+  "near_actual_spend": {
+    "strong_baselines": [
+      "fixed80",
+      "fixed85",
+      "fixed90",
+      "fixed95",
+      "queue_cost"
+    ],
+    "primary_abs_gap_fraction_cap": 0.05,
+    "sensitivity_abs_gap_fraction_cap": 0.02,
+    "max_gap_fraction_mean_spend": 0.1,
+    "min_matched_units_for_ci": 5,
+    "rule": "same scenario, shift, budget and seed; require both feasible and gap <= min(cap fraction * B, 10% of pair mean spending)"
+  },
+  "pareto": {
+    "objectives": [
+      "maximize mean COMET",
+      "minimize actual cloud seconds",
+      "minimize late rate"
+    ],
+    "feasibility": "also compute frontier requiring 10/10 budget-feasible runs; no tolerance beyond 1e-10"
+  },
+  "python": {
+    "executable": "/Users/ljg/.codex/venvs/statistical-analysis/bin/python",
+    "version": "3.12.16",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "dependencies": {
+      "pandas": "3.1.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    }
+  }
+}

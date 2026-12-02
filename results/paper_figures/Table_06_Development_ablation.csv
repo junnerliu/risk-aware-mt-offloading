@@ -1,0 +1,37 @@
+Evidence scope,Removed module or feature,Metric,Adaptive minus ablation,95% CI lower,95% CI upper,Immediate route-change rate
+Stage 7A: development stress,No queue pressure,Mean COMET,-3.786744078641462e-05,-7.752488070390631e-05,9.090497686186012e-07,0.005370912300260126
+Stage 7A: development stress,No queue pressure,On-time COMET,5.581254714789642e-06,-0.00043019020981164077,0.0003908491396428513,0.005370912300260126
+Stage 7A: development stress,No queue pressure,Late rate,-1.16127833519139e-05,-0.00045408886101820965,0.00048889817911557,0.005370912300260126
+Stage 7A: development stress,No queue pressure,Budget satisfaction,-0.00486111111111111,-0.011111111111111112,0.0,0.005370912300260126
+Stage 7A: development stress,No queue pressure,Mean cloud compute (s),-0.20152035041798366,-0.24837326170644328,-0.15141723827631368,0.005370912300260126
+Stage 7A: development stress,No queue pressure,Mean decision cost (ms),0.0,0.0,0.0,0.005370912300260126
+Stage 7A: development stress,No deadline pressure,Mean COMET,0.0,0.0,0.0,0.0
+Stage 7A: development stress,No deadline pressure,On-time COMET,0.0,0.0,0.0,0.0
+Stage 7A: development stress,No deadline pressure,Late rate,0.0,0.0,0.0,0.0
+Stage 7A: development stress,No deadline pressure,Budget satisfaction,0.0,0.0,0.0,0.0
+Stage 7A: development stress,No deadline pressure,Mean cloud compute (s),0.0,0.0,0.0,0.0
+Stage 7A: development stress,No deadline pressure,Mean decision cost (ms),0.0,0.0,0.0,0.0
+Stage 7A: development stress,No budget pressure,Mean COMET,-1.5617652661650903e-05,-4.974021444252837e-05,1.978132886734501e-05,0.023554208472686734
+Stage 7A: development stress,No budget pressure,On-time COMET,0.0010450688766257886,0.0006816625485997873,0.0014104634500940612,0.023554208472686734
+Stage 7A: development stress,No budget pressure,Late rate,-0.0011519881085098476,-0.0015793675678186544,-0.000721124814195467,0.023554208472686734
+Stage 7A: development stress,No budget pressure,Budget satisfaction,0.03194444444444444,0.022222222222222223,0.04166666666666667,0.023554208472686734
+Stage 7A: development stress,No budget pressure,Mean cloud compute (s),-0.1043536158442866,-0.1166047966125756,-0.0902808607838545,0.023554208472686734
+Stage 7A: development stress,No budget pressure,Mean decision cost (ms),0.0,0.0,0.0,0.023554208472686734
+Stage 7A: development stress,No online history,Mean COMET,-0.0001450999796195604,-0.000242143476050079,-5.050859790186019e-05,0.04270601077666295
+Stage 7A: development stress,No online history,On-time COMET,0.004621495917305369,0.0035648315779287427,0.005469972301726529,0.04270601077666295
+Stage 7A: development stress,No online history,Late rate,-0.0052803325901151985,-0.006297641443701227,-0.004038664762170196,0.04270601077666295
+Stage 7A: development stress,No online history,Budget satisfaction,0.016666666666666666,0.00625,0.02708333333333333,0.04270601077666295
+Stage 7A: development stress,No online history,Mean cloud compute (s),-1.2662372118781786,-1.4181587998525074,-1.1215639489873424,0.04270601077666295
+Stage 7A: development stress,No online history,Mean decision cost (ms),0.0,0.0,0.0,0.04270601077666295
+Stage 7A: development stress,"Fixed q, retain history",Mean COMET,-0.00010715869813730238,-0.00018764618651116686,-2.7493361156683555e-05,0.039512495354886656
+Stage 7A: development stress,"Fixed q, retain history",On-time COMET,0.0020787039563359344,0.0011754779832796225,0.002747564716260801,0.039512495354886656
+Stage 7A: development stress,"Fixed q, retain history",Late rate,-0.0023318468970642886,-0.0031122259383128945,-0.0013157283537718327,0.039512495354886656
+Stage 7A: development stress,"Fixed q, retain history",Budget satisfaction,0.038888888888888896,0.02430555555555556,0.05347222222222222,0.039512495354886656
+Stage 7A: development stress,"Fixed q, retain history",Mean cloud compute (s),-0.6119331299597293,-0.6721623477078137,-0.5543163250495533,0.039512495354886656
+Stage 7A: development stress,"Fixed q, retain history",Mean decision cost (ms),0.0,0.0,0.0,0.039512495354886656
+Stage 7A: development stress,Source text only,Mean COMET,0.001039967785674476,0.0008132667549667898,0.0012488605792035433,
+Stage 7A: development stress,Source text only,On-time COMET,0.0018923209691099972,0.00043946550717960213,0.003751741805961423,
+Stage 7A: development stress,Source text only,Late rate,-0.0008883779264214053,-0.0030239687848383507,0.0008641652731326649,
+Stage 7A: development stress,Source text only,Budget satisfaction,-0.0013888888888888887,-0.01111111111111111,0.009027777777777777,
+Stage 7A: development stress,Source text only,Mean cloud compute (s),-1.7091590027290828,-1.8300982279967866,-1.599978494928204,
+Stage 7A: development stress,Source text only,Mean decision cost (ms),10.594648673913039,10.59464867391304,10.59464867391304,

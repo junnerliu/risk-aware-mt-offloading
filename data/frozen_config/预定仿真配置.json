@@ -1,0 +1,225 @@
+{
+  "created_at": "2026-11-29T14:41:24+08:00",
+  "source": "Phase-three dev, phase-four dev grouped OOF and loopback HTTP",
+  "tasks_per_replay": 598,
+  "seeds": [
+    46061,
+    46062,
+    46063,
+    46064,
+    46065,
+    46066,
+    46067,
+    46068,
+    46069,
+    46070
+  ],
+  "scenarios": [
+    {
+      "name": "L045_poisson_near",
+      "load_index": 0.45,
+      "lambda_per_s": 4.2573858027687885,
+      "traffic": "poisson",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L045_poisson_variable",
+      "load_index": 0.45,
+      "lambda_per_s": 4.2573858027687885,
+      "traffic": "poisson",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    },
+    {
+      "name": "L045_burst_near",
+      "load_index": 0.45,
+      "lambda_per_s": 4.2573858027687885,
+      "traffic": "burst",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L045_burst_variable",
+      "load_index": 0.45,
+      "lambda_per_s": 4.2573858027687885,
+      "traffic": "burst",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    },
+    {
+      "name": "L080_poisson_near",
+      "load_index": 0.8,
+      "lambda_per_s": 7.568685871588957,
+      "traffic": "poisson",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L080_poisson_variable",
+      "load_index": 0.8,
+      "lambda_per_s": 7.568685871588957,
+      "traffic": "poisson",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    },
+    {
+      "name": "L080_burst_near",
+      "load_index": 0.8,
+      "lambda_per_s": 7.568685871588957,
+      "traffic": "burst",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L080_burst_variable",
+      "load_index": 0.8,
+      "lambda_per_s": 7.568685871588957,
+      "traffic": "burst",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    },
+    {
+      "name": "L110_poisson_near",
+      "load_index": 1.1,
+      "lambda_per_s": 10.406943073434816,
+      "traffic": "poisson",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L110_poisson_variable",
+      "load_index": 1.1,
+      "lambda_per_s": 10.406943073434816,
+      "traffic": "poisson",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    },
+    {
+      "name": "L110_burst_near",
+      "load_index": 1.1,
+      "lambda_per_s": 10.406943073434816,
+      "traffic": "burst",
+      "network": "near",
+      "rtt_low_s": 0.01902575988,
+      "rtt_high_s": 0.03382357312,
+      "rtt_jitter_s": 0.00581342663
+    },
+    {
+      "name": "L110_burst_variable",
+      "load_index": 1.1,
+      "lambda_per_s": 10.406943073434816,
+      "traffic": "burst",
+      "network": "variable",
+      "rtt_low_s": 0.0475643997,
+      "rtt_high_s": 0.1638329323,
+      "rtt_jitter_s": 0.025367679839999997
+    }
+  ],
+  "policies": [
+    "all_edge",
+    "all_cloud",
+    "random",
+    "gain",
+    "queue_cost",
+    "fixed80",
+    "fixed90",
+    "fixed95",
+    "adaptive"
+  ],
+  "primary_case": "L080_burst_variable",
+  "primary_comparator": "fixed90",
+  "primary_metrics": [
+    "mean_comet",
+    "p95_response_ms",
+    "late_rate",
+    "budget_satisfied"
+  ],
+  "profiles": {
+    "edge": {
+      "mean": 0.11233434622464558,
+      "median": 0.105698666,
+      "p90": 0.16275133339999998
+    },
+    "cloud": {
+      "mean": 0.9401555372660849,
+      "median": 0.893373625,
+      "p90": 1.3747265418
+    }
+  },
+  "loopback_seconds": {
+    "cloud": 0.000487042,
+    "edge": 0.000285
+  },
+  "deadline_s": 1.4804252078000002,
+  "cloud_budget_s": 112.44260225702376,
+  "cloud_budget_fraction": 0.2,
+  "gain_cutoff": 0.11622982735825506,
+  "ratio_floor": 0.07997123194241076,
+  "random_probability": 0.2,
+  "near_fraction_upload": 0.5,
+  "network_dwell_lower_s": 2.11397332,
+  "network_dwell_upper_s": 5.8134266299999995,
+  "burst_low_multiplier": 0.4,
+  "burst_high_multiplier": 2.2,
+  "burst_high_fraction": 0.3333333333333333,
+  "burst_low_mean_s": 3.382357312,
+  "burst_high_mean_s": 1.691178656,
+  "risk": {
+    "base_q": 0.8,
+    "pressure_range": 0.15,
+    "min_q": 0.8,
+    "max_q": 0.98,
+    "violation_gain": 0.12,
+    "violation_target": 0.1,
+    "ewma": 0.12,
+    "window": 48,
+    "shrink": 24,
+    "pace_multiplier": 5.0,
+    "budget_floor": 0.15,
+    "queue_norm_s": 1.78674725,
+    "epsilon_s": 0.001
+  },
+  "procedure": {
+    "service_draw": "Each request uses one shared repeat index for the two potential outcomes",
+    "arrive": "Stationary Poisson or two-state Markov-modulated Poisson process, independent of task content",
+    "network": "Synthetic switching RTT center, request-time measured proxy; independent hidden up/down noise",
+    "bootstrap": "4000 paired bootstrap replicates of common replay seeds; scenario grid weighted equally"
+  },
+  "hashes": {
+    "08_参考文献/01_Luo_2026_RouteLMT.pdf": "430a604ec0243712130dba2bed3712da45f954b963cb52c4c8487ee5838cc87c",
+    "08_参考文献/02_Farinhas_2025_Translate_Smart.pdf": "2331e94feedb2118f974ae1b6e5e4095610dcb5bace1d5c8a08e262b17c63809",
+    "08_参考文献/03_Mendoza_2024_RAMSIS.pdf": "1f932d0749a2726fa25408e1bb0fa0ba71eb473a7ea4cd24087746233b087f1b",
+    "08_参考文献/04_Wolfrath_2025_SneakPeek.pdf": "e43e12356162d7703d0dcfbf36466d67aed2709bfbb2375af9e1dae32daa9341",
+    "08_参考文献/05_Farahani_2026_LMEdge.pdf": "ac9b05a8759d09a0ed300e1878066385b8fdf916b0cf682b726eb2ce359cc7c6",
+    "04_统计分析/第三阶段/13_全量翻译质量与耗时数据.csv": "ce5dcc0ee6c19fdecefc3979bce9af05f9658b61781b32d05fb05f401826b253",
+    "04_统计分析/第四阶段/逐任务折外与诊断预测.csv": "84419527e07648da227d246b2a47db933dd55647c456f6927a3dbae821f978dd",
+    "03_实验结果/第五阶段/devtest划分清单.csv": "ef01d20206b2f88cf589f2e314978c930f83619310eec5113124e6402293b8f8",
+    "03_实验结果/第五阶段/冻结模型事前预测.csv": "0d8d153338a1935f851bed9d0aa0630711d76442fd0bad198f0c1699f926140c",
+    "04_统计分析/第五阶段/逐重复真实评价.csv": "6de4ac7ab8beee7e652039afb8f7cb7858c618d5c49191a6e6247b1174dbdecc",
+    "03_实验结果/第五阶段/冻结模型与校准.json": "f4a480e4765673d4886c5462c9e31872bbcc9909bda04e354463aa8d610ba57a",
+    "03_实验结果/第五阶段/编码器语义向量.npy": "256b1d99474b01e5ff927191850954c0f3199f6d4aec4808fcdef30f12f4e677",
+    "03_实验结果/第六阶段/回环HTTP逐请求实测.csv": "324b6e6e4c60a92e8c124ddbec3cdaee6080cccfbcf2bcafb69d48fbaf39466b",
+    "03_实验结果/第六阶段/回环HTTP运行审计.json": "b8ad5cb4b23d0ff5559bca64f71ee399a11b6a78bf9dc36d19b5540ef935b067"
+  }
+}

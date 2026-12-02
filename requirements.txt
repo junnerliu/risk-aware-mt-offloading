@@ -1,0 +1,6 @@
+# Pinned analysis environment used for the final replay summaries.
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+Pillow==13.0.0

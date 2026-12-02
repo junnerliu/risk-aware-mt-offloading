@@ -1,0 +1,12 @@
+Evidence scope,Locked contrast,Comparator,Metric,Adaptive,Comparator result,Difference,95% CI lower,95% CI upper,Common replay pairs
+Stage 7B: final held-out test,"5% budget, +30% time",Fixed P95,Budget satisfaction (%),98.33333333333333,80.0,18.333333333333332,9.166666666666666,26.666666666666668,120
+Stage 7B: final held-out test,"5% budget, +30% time",Fixed P95,Cumulative overrun (s),0.16248228088408823,4.0436926633090735,-3.881210382424985,-5.997197027040502,-1.9065544401525387,120
+Stage 7B: final held-out test,"20% budget, clock step",Fixed P85,On-time COMET,0.17029509244726249,0.1651619200070451,0.005133172440217394,0.002784421942572464,0.007792398523611117,120
+Stage 7B: final held-out test,"20% budget, clock step",Fixed P85,Late rate (%),80.53945249597425,81.1473429951691,-0.6078904991948471,-0.932014895330113,-0.32402375201288197,120
+Stage 7B: final held-out test,"20% budget, clock step",Fixed P85,Mean cloud compute (s),54.64176113242677,54.74370919596998,-0.10194806354321424,-0.3025927538320786,0.09215097524429347,120
+Stage 7B: final held-out test,Original main scenario,Fixed P90,Mean COMET,0.8185767944661835,0.81878681752657,-0.00021002306038643282,-0.000820986824214934,0.0003412324368358331,10
+Stage 7B: final held-out test,Original main scenario,Fixed P90,On-time COMET,0.15326715611352656,0.14428317852173916,0.008983977591787432,0.002799137370531399,0.01737884679867148,10
+Stage 7B: final held-out test,Original main scenario,Fixed P90,Mean replay P95 (ms),56487.1389814366,57581.817667612166,-1094.6786861755631,-1571.8458447248167,-636.9384112595129,10
+Stage 7B: final held-out test,Original main scenario,Fixed P90,Late rate (%),82.58454106280195,83.62318840579711,-1.0386473429951681,-2.029589371980676,-0.2898550724637683,10
+Stage 7B: final held-out test,Original main scenario,Fixed P90,Budget satisfaction (%),100.0,100.0,0.0,0.0,0.0,10
+Stage 7B: final held-out test,Original main scenario,Fixed P90,Mean cloud compute (s),46.881938689799995,44.0078643324,2.8740743574000014,1.9940678637625002,3.787793917589991,10

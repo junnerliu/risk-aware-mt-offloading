@@ -1,0 +1,100 @@
+{
+  "selected_gamma_aci": 0.01,
+  "selected_eta_call": 0.02,
+  "aci_candidates_dev_summary": [
+    {
+      "param_value": 0.005,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.9791666666666666,
+      "budget_satisfied_replays": 1410,
+      "cumulative_overrun_s": 2.282100040177639,
+      "timely_comet": 0.5679853164924401,
+      "mean_comet": 0.831628157629378,
+      "late_rate": 0.3203839186176143,
+      "actual_cloud_service_s": 49.850519540220446
+    },
+    {
+      "param_value": 0.01,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.9861111111111112,
+      "budget_satisfied_replays": 1420,
+      "cumulative_overrun_s": 1.8580892071544284,
+      "timely_comet": 0.5678894656702318,
+      "mean_comet": 0.831519366363933,
+      "late_rate": 0.3204350148643627,
+      "actual_cloud_service_s": 49.381792591614136
+    },
+    {
+      "param_value": 0.02,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.9875,
+      "budget_satisfied_replays": 1422,
+      "cumulative_overrun_s": 1.6059306664701154,
+      "timely_comet": 0.5677850578454107,
+      "mean_comet": 0.831494404804615,
+      "late_rate": 0.32053604607952435,
+      "actual_cloud_service_s": 48.920857454384624
+    },
+    {
+      "param_value": 0.05,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.9847222222222223,
+      "budget_satisfied_replays": 1418,
+      "cumulative_overrun_s": 1.7742149343156655,
+      "timely_comet": 0.566866538577585,
+      "mean_comet": 0.831493908563429,
+      "late_rate": 0.3216961631363805,
+      "actual_cloud_service_s": 48.83477953219146
+    }
+  ],
+  "call_ratio_candidates_dev_summary": [
+    {
+      "param_value": 0.0,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.94375,
+      "budget_satisfied_replays": 1359,
+      "cumulative_overrun_s": 210.40735141408123,
+      "timely_comet": 0.5255778252913182,
+      "mean_comet": 0.8318398342050586,
+      "late_rate": 0.3684980026012635,
+      "cloud_share": 0.05392163693794129,
+      "actual_cloud_service_s": 36.37322273694255
+    },
+    {
+      "param_value": 0.005,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.5256944444444445,
+      "budget_satisfied_replays": 757,
+      "cumulative_overrun_s": 3792.1307872364428,
+      "timely_comet": 0.5347332318636775,
+      "mean_comet": 0.8338136301870239,
+      "late_rate": 0.3592542270531401,
+      "cloud_share": 0.095527917131178,
+      "actual_cloud_service_s": 56.009713237258964
+    },
+    {
+      "param_value": 0.01,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.48055555555555557,
+      "budget_satisfied_replays": 692,
+      "cumulative_overrun_s": 4613.453865213422,
+      "timely_comet": 0.5368297427867776,
+      "mean_comet": 0.8337874370602355,
+      "late_rate": 0.35675051096246746,
+      "cloud_share": 0.09898388145670754,
+      "actual_cloud_service_s": 57.228842698879895
+    },
+    {
+      "param_value": 0.02,
+      "replays": 1440,
+      "budget_satisfaction_rate": 0.4479166666666667,
+      "budget_satisfied_replays": 645,
+      "cumulative_overrun_s": 5028.763238321325,
+      "timely_comet": 0.5381673573785768,
+      "mean_comet": 0.8336536351314218,
+      "late_rate": 0.35501904496469716,
+      "cloud_share": 0.1006874767744333,
+      "actual_cloud_service_s": 57.834962581773176
+    }
+  ]
+}

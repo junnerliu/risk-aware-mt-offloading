@@ -1,0 +1,78 @@
+{
+  "Development": {
+    "replays_verified": 1440,
+    "decisions_verified": 861120,
+    "all_12_scene_dispatch_hashes_identical": true,
+    "sample_scene_sha256": {
+      "L045_poisson_near": "2814350bfbcedb7bb3193eaf3c4186777ded2a9d5e993e9dc8bfffa30063557f",
+      "L045_poisson_variable": "ca4cc79065fd346a5541d5f2e9cde9ea0e04774d7656089fd621d89ab28cfa37",
+      "L045_burst_near": "2e027a47a5adb768639b935c23555d2dd1ccc631470c095e761539c18bc63444",
+      "L045_burst_variable": "87e66e8afb3281f0ff951dd8767b6d7a443a5a8bdc9de49c402e1b8be2303580",
+      "L080_poisson_near": "9b66cb0731e4e1ae5c92b99dcd5bf05cd3b74bda14f6ce58539ba0923cdfd1af",
+      "L080_poisson_variable": "9c5697f327f35c347ce4939405013e014baa7377708e50bd8e3e73de4c52986d",
+      "L080_burst_near": "d03005d759685375d45345bd12cf4aa368651c8c7262e5aac3a09de7174db3bd",
+      "L080_burst_variable": "093a684e130a40659dbc2e587f59ab4960c05a30d94103e25efa84e7b1de4e5c",
+      "L110_poisson_near": "77fd7cf4f5fd1cf314d173558b2ff6149f5649e0fa726412f84784d9bb2e68a9",
+      "L110_poisson_variable": "a0ab8215c506472d911d1d32ffd49b457d0c946cd4aefd9392023e36edd2ce09",
+      "L110_burst_near": "2fac77dba1a756637796c0493e22a76a0b95acd022fb5020ea1068f30eae2550",
+      "L110_burst_variable": "4eab5721ea43f7891943c25fb91e055c80fe272d66c1e40cd87d7a573c44908b"
+    }
+  },
+  "Clean Primary": {
+    "replays_verified": 1440,
+    "decisions_verified": 596160,
+    "all_12_scene_dispatch_hashes_identical": true,
+    "sample_scene_sha256": {
+      "L045_poisson_near": "346e07444ab2c11e9029375f2bde810d9445b6703781c59217544b951f92ee36",
+      "L045_poisson_variable": "ee1f5beb8104496eb60416a191f3790a194c6cb306c762ec880d79c2ae5eae23",
+      "L045_burst_near": "682f995c3b2c40323fc1a226d3e8d76f7945aee3e93112d472128fb788e8c307",
+      "L045_burst_variable": "68dfb1321b18116a5f00222b6222e8aed575b64c633c8e1bf3ff0f1bd0def3d7",
+      "L080_poisson_near": "f7175033abca9cea1c20eb6d2931c73c3f4c17d6e028cef60cdc4470e23eb175",
+      "L080_poisson_variable": "0c015505e614bbd45fc14d80b60d7ecd4b5e5ecb9ecc715712fb34aed4860336",
+      "L080_burst_near": "2c33d950c84d89bda698dd40f2e2d6ef75a063024dd3869efe696e8295cf70b1",
+      "L080_burst_variable": "96b0e85b35c2de068ae0edc22f6203e3e88e621306544cb96b7535a5a8919c4b",
+      "L110_poisson_near": "0e2c5252a7cf8d5b49d77be40ecdb12a35f740d2cd3ae0d3c8f341348301c892",
+      "L110_poisson_variable": "e718c80ee3ab96da150a2fcc812e878ed036709fd604348d131ef0e2249503b0",
+      "L110_burst_near": "af40d53b50fd150f6b2524741bae6539265403e9d1c2e6bd7c2bdbbf84d1b481",
+      "L110_burst_variable": "3d82a4fa23b08f25247a9aff7559f16423ebe1f88d7c15b0bf5787deac969779"
+    }
+  },
+  "Clean Repro": {
+    "replays_verified": 1440,
+    "decisions_verified": 596160,
+    "all_12_scene_dispatch_hashes_identical": true,
+    "sample_scene_sha256": {
+      "L045_poisson_near": "346e07444ab2c11e9029375f2bde810d9445b6703781c59217544b951f92ee36",
+      "L045_poisson_variable": "ee1f5beb8104496eb60416a191f3790a194c6cb306c762ec880d79c2ae5eae23",
+      "L045_burst_near": "5dd3bd63158dcbeeb9fe5ff647cac3497ed8b8eb8c00e7dc2e757cbf5e466682",
+      "L045_burst_variable": "b1f2b30e8b4f56831d9bc83b229a2cca1a2a85d812d090009792739d9e1d5876",
+      "L080_poisson_near": "174fa6c788f5bf5c234fea3356cee5cc493b518899bac29513ce82d0f67d0d89",
+      "L080_poisson_variable": "4fd7396204a7505d0732763a52ed30ec4b35fce8a6c2185b27fe59ac5f0cdc0c",
+      "L080_burst_near": "377ce738768495fb191f51ca01243967cd017390483bf5a802c281ff8fd7b934",
+      "L080_burst_variable": "5759620fd13a87fb3a5df60c9453bed173a82aab6525be2d4d938f647b7280c9",
+      "L110_poisson_near": "6b95e34506da8e2efe68e69a6005f9d085ef1e2200997e4f84f1ee00c5b52269",
+      "L110_poisson_variable": "dd922f66af2fc6b0262b59bfd1ce1edfa8770c51d8b1d7488661cce54d7f2ca0",
+      "L110_burst_near": "8e0ce9f6d7a46bc6d94b44904bb67d0a3eed5fe7a9c3c83a118eafe71b869214",
+      "L110_burst_variable": "c6738fa88c70cc451124978ef2015a05d94891462428f52030dd99314e025d3f"
+    }
+  },
+  "Historical Contended": {
+    "replays_verified": 1440,
+    "decisions_verified": 596160,
+    "all_12_scene_dispatch_hashes_identical": true,
+    "sample_scene_sha256": {
+      "L045_poisson_near": "479929780eb9fe2cada48238487e388937b7836d21f505f6806f4613fede4ead",
+      "L045_poisson_variable": "a7697a33b4b704e74913d6b09ba017374f4172b3106448e00fdf9bda8a548114",
+      "L045_burst_near": "fa319fb3e24bf88bc2b279557fa0da7874d8d97339966be53d3eabbd88c8fb4d",
+      "L045_burst_variable": "bd35aa9ab63987fffe51974f95fb1102229c2fa200e182fc7e01432389f6b85c",
+      "L080_poisson_near": "3429fc0da66b6cc128e032ff6b72d12d41b14752b640b180dc1c6ba62800fabb",
+      "L080_poisson_variable": "e074dcc193482758653cc53859391d5ddf9e052032c7f5da05d3e847bc0de4c5",
+      "L080_burst_near": "078f245f86e743112e3cb2ef01b8638f3e2c0cb7e26a8248bfd8c8309ea9c12f",
+      "L080_burst_variable": "a4a0f651559b9ea4b0292f160a6a590319ca893fa47c6740052d536d25ae24f2",
+      "L110_poisson_near": "c0e983b925a4b2229e5a504ab018dc9277848ea35965b61fd40b1ca5896acd51",
+      "L110_poisson_variable": "6e89dd1cd150eb1d44d0770c97e0cfb94621274574952cb787dba92f8e7b4c1f",
+      "L110_burst_near": "168126a75c35f9e58daaaa97001d8bb2c382bbe1466321169b7e53ee7ff199e7",
+      "L110_burst_variable": "f90f5e10eea241597141b1e0c48dce6431aa0879beb58d663e63a0d7112a90df"
+    }
+  }
+}

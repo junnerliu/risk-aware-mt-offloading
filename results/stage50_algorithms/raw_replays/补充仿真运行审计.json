@@ -1,0 +1,35 @@
+{
+  "protocol_sha256": "2177c881a3ba01e981f7105a1c51fa864a53567fb0acdc8b1aede1d123d5f4b9",
+  "elapsed_seconds": 153.27142362500126,
+  "selected_gamma_aci": 0.01,
+  "selected_eta_call": 0.02,
+  "dev_tuning_replays": 11520,
+  "dev_baseline_replays": 18720,
+  "dev_oat_sensitivity_replays": 33120,
+  "dev_step_trajectory_rows": 143520,
+  "final_orig_grid_replays": 64800,
+  "final_extra_loads_replays": 51840,
+  "prop1_and_prop2_full_trace_verification": {
+    "Clean Primary": {
+      "replays_checked_per_policy": 1440,
+      "decisions_checked_prop1": 596160,
+      "prop1_adaptive_vs_no_deadline_max_diff": 0.0,
+      "prop2_min_slack_ub_minus_overrun_s": 0.0,
+      "archived_reproduction_verified": true
+    },
+    "Clean Repro": {
+      "replays_checked_per_policy": 1440,
+      "decisions_checked_prop1": 596160,
+      "prop1_adaptive_vs_no_deadline_max_diff": 0.0,
+      "prop2_min_slack_ub_minus_overrun_s": 0.0,
+      "archived_reproduction_verified": true
+    },
+    "Historical Contended": {
+      "replays_checked_per_policy": 1440,
+      "decisions_checked_prop1": 596160,
+      "prop1_adaptive_vs_no_deadline_max_diff": 0.0,
+      "prop2_min_slack_ub_minus_overrun_s": 0.0,
+      "archived_reproduction_verified": true
+    }
+  }
+}

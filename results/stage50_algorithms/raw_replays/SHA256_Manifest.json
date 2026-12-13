@@ -1,0 +1,83 @@
+{
+  "verified_at": "2026-12-13T11:08:28+08:00",
+  "protocol_sha256": "2177c881a3ba01e981f7105a1c51fa864a53567fb0acdc8b1aede1d123d5f4b9",
+  "upstream_immutability_verification": {
+    "manifest_sha256": {
+      "03_实验结果/第五阶段/冻结SHA256.json": "65bd3b52192a279bc654367a27e21f1a3405d4caf085ee8f1e3a2386d7dc7512",
+      "03_实验结果/第六阶段/第六阶段SHA256清单.json": "cd2b26178fa6647218bb33879e6724af7b8f3dd9afe66bffe5c34023320ebbca",
+      "03_实验结果/第七阶段A/第七阶段A_SHA256.json": "ec1cc024c1b8667a0438b92df677113c239a139fc64e2999f743a5f6213cbf95",
+      "03_实验结果/第七阶段B/事前冻结SHA256.json": "b7835e8c22e0d92caa973946e3d7f4c3e4aa47fd71eebac0d9ce28e671aaf09e",
+      "03_实验结果/第七阶段B/最终实验交付SHA256.json": "56977b66c5f0660c1bb1e83e9ec57b4394349817420aa87b8389d04654e215a2",
+      "03_实验结果/OPUS-MT全量受控计时/SHA256校验记录.json": "eda4060d0f4222ec0323313cacd1c9658385a4ffabc802555446c93328e3cf95",
+      "04_统计分析/第七阶段B_受控回放/SHA256_Manifest.json": "62d67501069df693ae44683e9d71536cb52a6d7eff15ea8cd1c913083c9b5df5"
+    },
+    "verified_entry_counts": {
+      "stage5_freeze": 41,
+      "stage6_main": 35,
+      "stage7a_stress": 44,
+      "stage7b_prefreeze": 24,
+      "stage7b_final": 109,
+      "stage48_controlled": 45,
+      "stage49_controlled_replay": 53
+    }
+  },
+  "table_row_counts": {
+    "exp_a_rows": 6318,
+    "exp_b_rows": 2430,
+    "exp_c_contrast_rows": 2457,
+    "exp_c_pareto_rows": 84,
+    "exp_d_oat_rows": 69,
+    "exp_d_traj_rows": 1092,
+    "exp_d_reason_rows": 72,
+    "evidence_rows": 64
+  },
+  "verified_300dpi_figures": [
+    "Fig_S1_Five_Load_Regime_Curves",
+    "Fig_S2_Competitive_Baselines_and_Expanded_Pareto",
+    "Fig_S3_Dev_Step_Dynamics_and_Parameter_Sensitivity"
+  ],
+  "n_stage50_deliverables": 40,
+  "excludes_self": true,
+  "deliverables_sha256": {
+    "02_实验代码/Algorithms补充实验/analyze50.py": "fb4ae54693496ef48bc191c517c63a96b2b45bd085bcb1af4b36ccd4c251185d",
+    "02_实验代码/Algorithms补充实验/baselines50.py": "4631bd0f8d78d9ddd20c5df4d19f6de9b27cb68c6fe4267f6ece7c015de7f9e1",
+    "02_实验代码/Algorithms补充实验/build_algorithms_manuscript.py": "02e9f0b019f6aafd30accb099a243089d369e9c1c42ed750fb1404df3a804714",
+    "02_实验代码/Algorithms补充实验/build_cover_letter_and_figs.py": "5ba0c7f6c4cd166a1a30fc364e4507cc54e5a1be38b3aacf9636217d997e3bba",
+    "02_实验代码/Algorithms补充实验/build_supplementary_materials.py": "5b1a2f28167e9b46be25cee76f65ed3e0c25205654ea37261fed726bbf33ebb9",
+    "02_实验代码/Algorithms补充实验/evidence50.py": "4cfaef72a9e52cb435f865ba7f154a0d3c5684ff9c791b3720dc3c325f37a8cb",
+    "02_实验代码/Algorithms补充实验/figures50.py": "0a8b5e1f65a98a0833200a799449e51bb6105f25169242ea904cba1ec34f8f24",
+    "02_实验代码/Algorithms补充实验/prop1_exact_verify.py": "1166bed04ae512ff830ec3cb75435387012e97f77d4648ddf9e5b04de4771d68",
+    "02_实验代码/Algorithms补充实验/protocol50.py": "3e557738bfbcec42fb717c5cfb6bcf1c1fd5f77ddf849eb7810c777b1fcfac2b",
+    "02_实验代码/Algorithms补充实验/run50.py": "ebaac7cbe24e02fb4fb08e97c269af139602c5d382e7da52d538f8c0a07f2eb7",
+    "02_实验代码/Algorithms补充实验/verify50.py": "43ad85515b6c0654359d14369644f0d8c1be3468cbe50490c6d0e7e5e71d6147",
+    "03_实验结果/Algorithms补充实验/Dev_ACI与CallRatio选参逐回放.csv.gz": "eb4b39fe8ad453047162eb68532d2d2772d234ca921ea1e66c65baeef5835b9d",
+    "03_实验结果/Algorithms补充实验/Dev_OAT参数敏感性逐回放指标.csv.gz": "7eb3883a545a13ec7eeacff07621ee7c79b9a2db0747d27cd04b199351a0a71a",
+    "03_实验结果/Algorithms补充实验/Dev_补充基准逐回放指标.csv.gz": "80e4e09e4d5e14acc7c9ad9b043d676eb8aa27f3eff130549fb18460b10158d0",
+    "03_实验结果/Algorithms补充实验/Dev_选定基准超参数审计.json": "33d4d9d7c416459d295345443808729fae3124e773972e1848c8efa196140894",
+    "03_实验结果/Algorithms补充实验/Dev_阶跃响应逐任务轨迹.csv.gz": "05745d8c1b9596a4ca5a87c9333aa92247d19e53394c4aa6bc1fb4f71b4b8774",
+    "03_实验结果/Algorithms补充实验/Final_三轨迹新增负载点18策略逐回放指标.csv.gz": "462d8e452f1cf345d066a7baa633b3222f3aa128dcc2bac46f8d08297ef3588a",
+    "03_实验结果/Algorithms补充实验/Final_三轨迹补充基准与回归逐回放指标.csv.gz": "4255126c97d9d9a02da135f8129027621af27634e4a062e37421586c024a23db",
+    "03_实验结果/Algorithms补充实验/Prop1_逐任务派发序列一致性核验.json": "ba26ff4ae71d08c24d75f4180f3a80c0d055f8a9f052b297b27c108eb00510e3",
+    "03_实验结果/Algorithms补充实验/基准公平性与数学性质单元测试审计.json": "5ef384b6227da0849c2911a232edc0c24f96e076298506e04ee68639460a1fac",
+    "03_实验结果/Algorithms补充实验/补充仿真运行审计.json": "1487fffcbe647b8d2f03b985608ece38a20990d666dd3eafbacf028ab5bb42b5",
+    "03_实验结果/Algorithms补充实验/补充实验冻结协议.json": "2177c881a3ba01e981f7105a1c51fa864a53567fb0acdc8b1aede1d123d5f4b9",
+    "04_统计分析/Algorithms补充实验/50_补充实验核心发现与证据对应表.csv": "4e501970b9a922cad7309180c51d7cbb3d5bfb0aa99f696792f2cad240b25109",
+    "04_统计分析/Algorithms补充实验/ExpA_三轨迹原网格负载与流量分层汇总.csv": "d213af5720123d455a798bb23fa8e0cb6cc8df63644486a85c3231b56fc6a774",
+    "04_统计分析/Algorithms补充实验/ExpB_三轨迹五档负载扫描汇总与经典利用率.csv": "329c73c3046df0b94eee662de4bf90d9fa1c49fcfb0c22a38fac99b3a6ea012f",
+    "04_统计分析/Algorithms补充实验/ExpC_三轨迹在线竞争基准对比与配对区间.csv": "9e9b908f7dca1341c1e4b1dc11ecd3b140fb96c38ee2ea1b343dd7c633bd2786",
+    "04_统计分析/Algorithms补充实验/ExpC_扩展18策略逐工况Pareto支配明细.csv": "0ce09ba16bf07958d1277d08399d0f394b84ffc6de80f0677bb0ccb479d1154a",
+    "04_统计分析/Algorithms补充实验/ExpC_扩展18策略预算可行Pareto前沿统计.csv": "fb996dbf2ff8c7d738cc482ce2ce79357ad8cd186665d66da48952ea983da139",
+    "04_统计分析/Algorithms补充实验/ExpD_各预算云端拒收原因分解.csv": "73dcda39e006b94e5b9aebb1af90e177215884bfba7458a6f9c75321939f8c5f",
+    "04_统计分析/Algorithms补充实验/ExpD_开发集OAT参数敏感性汇总与配对区间.csv": "f804dd92f20870c402fed016d228cbb6cbfb7b10f40be832ed6084bf9a5ed82d",
+    "04_统计分析/Algorithms补充实验/ExpD_阶跃偏移风险状态适应轨迹汇总.csv": "295a926dab949ff3d152d1518ca72bb124c71964133d5d42076a4e096fdb8bf8",
+    "05_图表/Algorithms补充实验/Fig_S1_Five_Load_Regime_Curves.png": "4f7572c30b299ac54a8d4154384a4d396d83da7055b68a0f41ef4cb6859c9b7f",
+    "05_图表/Algorithms补充实验/Fig_S1_Five_Load_Regime_Curves.svg": "4a66129049b401006ad9d55b33d4263119005c32c7b071a43ddd96c9defbd454",
+    "05_图表/Algorithms补充实验/Fig_S2_Competitive_Baselines_and_Expanded_Pareto.png": "b7dfbb89c55502f68cdec201c20ffc9cfd359c083a298af00f799dd966a36a95",
+    "05_图表/Algorithms补充实验/Fig_S2_Competitive_Baselines_and_Expanded_Pareto.svg": "650f879d303e81d8ab5c88a468772fbb564df6c27b071afbc1c4b318533b584d",
+    "05_图表/Algorithms补充实验/Fig_S3_Dev_Step_Dynamics_and_Parameter_Sensitivity.png": "97c837b27cfe193a59f0ef0dbb9c7b1d37fb641f2704fb921a6c6034ad25704a",
+    "05_图表/Algorithms补充实验/Fig_S3_Dev_Step_Dynamics_and_Parameter_Sensitivity.svg": "58f17534de9ab94f4e25e49143652b700cb9d605fa8bb9c38043d60ffe800188",
+    "05_图表/Algorithms补充实验/Figure_6_Main_Five_Load_Regimes.png": "21e6c9f41eae4d4e8271af52c2a8dd736ddb85c23d244c23d715829e60f80448",
+    "05_图表/Algorithms补充实验/Figure_6_Main_Five_Load_Regimes.svg": "ba522b60c03d99972ac09cff0c461b66045113f15499781dfb939107bfec39f8",
+    "06_研究报告/50_Algorithms转投补充实验与数学性质审计报告.md": "aa1c6a5e3c5070d7a3363123c547621feb57da563dc68288e80c7031cde64339"
+  }
+}

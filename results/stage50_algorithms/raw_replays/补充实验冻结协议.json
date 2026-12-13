@@ -1,0 +1,410 @@
+{
+  "locked_at": "2026-12-12T22:32:10+08:00",
+  "target_journal": "Algorithms (MDPI, ISSN 1999-4893)",
+  "manuscript_title": "An Adaptive Online Offloading Algorithm with Risk-Aware Budget Reservation for Cloud–Edge Machine Translation under Compute-Time Uncertainty",
+  "core_algorithm_freeze_policy": {
+    "modify_primary_algorithm": false,
+    "retain_deadline_pressure_in_code": true,
+    "retain_queue_pressure_in_code": true,
+    "retain_coupled_node_quantile_in_code": true,
+    "retain_static_quality_cost_floor_in_code": true,
+    "preserve_all_historical_43200_replays": true,
+    "disclosure_label": "All newly added baselines and intermediate load points reuse frozen predictors and previously collected timing traces as pre-specified Supplementary Comparative & Sensitivity Analyses, distinct from the original single-shot pre-locked blind validation."
+  },
+  "upstream_verification": {
+    "manifest_sha256": {
+      "03_实验结果/第五阶段/冻结SHA256.json": "65bd3b52192a279bc654367a27e21f1a3405d4caf085ee8f1e3a2386d7dc7512",
+      "03_实验结果/第六阶段/第六阶段SHA256清单.json": "cd2b26178fa6647218bb33879e6724af7b8f3dd9afe66bffe5c34023320ebbca",
+      "03_实验结果/第七阶段A/第七阶段A_SHA256.json": "ec1cc024c1b8667a0438b92df677113c239a139fc64e2999f743a5f6213cbf95",
+      "03_实验结果/第七阶段B/事前冻结SHA256.json": "b7835e8c22e0d92caa973946e3d7f4c3e4aa47fd71eebac0d9ce28e671aaf09e",
+      "03_实验结果/第七阶段B/最终实验交付SHA256.json": "56977b66c5f0660c1bb1e83e9ec57b4394349817420aa87b8389d04654e215a2",
+      "03_实验结果/OPUS-MT全量受控计时/SHA256校验记录.json": "eda4060d0f4222ec0323313cacd1c9658385a4ffabc802555446c93328e3cf95",
+      "04_统计分析/第七阶段B_受控回放/SHA256_Manifest.json": "62d67501069df693ae44683e9d71536cb52a6d7eff15ea8cd1c913083c9b5df5"
+    },
+    "verified_entry_counts": {
+      "stage5_freeze": 41,
+      "stage6_main": 35,
+      "stage7a_stress": 44,
+      "stage7b_prefreeze": 24,
+      "stage7b_final": 109,
+      "stage48_controlled": 45,
+      "stage49_controlled_replay": 53
+    }
+  },
+  "reconciled_frozen_parameters": {
+    "deadline_s": 1.4804252078000002,
+    "deadline_formula": "dev_train_cloud_p90_s (1.3747265418) + dev_train_edge_median_s (0.105698666)",
+    "reference_edge_median_s": 0.105698666,
+    "dev_mean_cloud_s": 0.9401555372660849,
+    "quality_cost_ratio_floor": 0.07997123194241076,
+    "edge_latency_reconciliation": {
+      "dev_train_917": {
+        "mean_s": 0.11233434622464558,
+        "median_s": 0.105698666,
+        "p90_s": 0.16275133339999998
+      },
+      "dev_eval_598": {
+        "mean_s": 0.11424792670234114,
+        "median_s": 0.109387979,
+        "all_calls_mean_s": 0.11429471635340022
+      },
+      "final_clean_primary_414": {
+        "sentence_median_mean_s": 0.11612721599516908,
+        "sentence_median_median_s": 0.111044771,
+        "all_calls_mean_s": 0.117160318373591
+      },
+      "final_clean_repro_414": {
+        "sentence_median_mean_s": 0.11668957135990339,
+        "sentence_median_median_s": 0.11138210400000001,
+        "all_calls_mean_s": 0.11756230394363931
+      },
+      "final_historical_contended_414": {
+        "sentence_median_mean_s": 0.3103289015652174,
+        "sentence_median_median_s": 0.3010542085,
+        "all_calls_mean_s": 0.3143727641916264
+      }
+    },
+    "simulated_policy_cpu_seconds": {
+      "all_edge": 3.75e-07,
+      "all_cloud": 4.17e-07,
+      "random": 5e-07,
+      "gain": 4.58e-07,
+      "queue_cost": 1.625e-06,
+      "fixed80": 2.208e-06,
+      "fixed90": 2.167e-06,
+      "fixed95": 2.166e-06,
+      "adaptive": 7.125e-06,
+      "fixed85": 2.167e-06,
+      "rolling80": 7.125e-06,
+      "rolling85": 7.125e-06,
+      "rolling90": 7.125e-06,
+      "rolling95": 7.125e-06,
+      "feedback_only": 7.125e-06,
+      "aci_router": 7.125e-06,
+      "call_ratio": 1.625e-06,
+      "call_ratio_ledger": 1.625e-06
+    }
+  },
+  "mathematical_properties_audit": [
+    "Prop1_Hard_Deadline_Screening_Invariance: sample-path dispatch equivalence of adaptive vs no_deadline across all Dev (1440) and Final 3-trace (4320) replays",
+    "Prop2_Residual_Dependent_Overrun_Upper_Bound: exact ledger induction S(t)=U(t)+R(t) verified across every replay with reservation ledger",
+    "Prop3_InFlight_Budget_Blindness_Without_Reservation: deterministic multi-in-flight zero-error counterexample and unit test",
+    "Prop4_Guarded_Queue_Monotonicity_Sensitivity_and_Bounded_States: exact piecewise-linear slope bound 0 <= dW/dm <= M_ahead(t) on Node.predicted_wait and state bounds ewma in [0,1], q in [0.80,0.98], omega_h in [0, 2/3]"
+  ],
+  "experiment_A_load_disaggregation": {
+    "source_traces": [
+      "Clean Primary",
+      "Clean Repro",
+      "Historical Contended"
+    ],
+    "stratification_axes": [
+      "load_index (0.45, 0.80, 1.10)",
+      "traffic (poisson, burst)",
+      "budget_pct (5, 10, 20)",
+      "shift (original, plus15, plus30, step)"
+    ],
+    "new_simulation_required": false
+  },
+  "experiment_B_minimal_load_sweep": {
+    "existing_loads": [
+      0.45,
+      0.8,
+      1.1
+    ],
+    "added_loads": [
+      0.6,
+      0.95
+    ],
+    "combined_five_loads": [
+      0.45,
+      0.6,
+      0.8,
+      0.95,
+      1.1
+    ],
+    "load_utilization_mapping": {
+      "0.45": {
+        "reference_nominal_load_index": 0.45,
+        "lambda_per_s": 4.2573858027687885,
+        "dev_train_mean_utilization": 0.47825065078011975,
+        "dev_eval_all_calls_mean_utilization": 0.48659670273445177,
+        "clean_primary_all_calls_mean_utilization": 0.49879667609159756,
+        "clean_repro_all_calls_mean_utilization": 0.5005080837504392,
+        "historical_contended_all_calls_mean_utilization": 1.3384061430466105
+      },
+      "0.60": {
+        "reference_nominal_load_index": 0.6,
+        "lambda_per_s": 5.6765144036917174,
+        "dev_train_mean_utilization": 0.637667534373493,
+        "dev_eval_all_calls_mean_utilization": 0.6487956036459356,
+        "clean_primary_all_calls_mean_utilization": 0.6650622347887967,
+        "clean_repro_all_calls_mean_utilization": 0.6673441116672522,
+        "historical_contended_all_calls_mean_utilization": 1.7845415240621472
+      },
+      "0.80": {
+        "reference_nominal_load_index": 0.8,
+        "lambda_per_s": 7.568685871588957,
+        "dev_train_mean_utilization": 0.8502233791646573,
+        "dev_eval_all_calls_mean_utilization": 0.8650608048612475,
+        "clean_primary_all_calls_mean_utilization": 0.8867496463850623,
+        "clean_repro_all_calls_mean_utilization": 0.8897921488896696,
+        "historical_contended_all_calls_mean_utilization": 2.3793886987495294
+      },
+      "0.95": {
+        "reference_nominal_load_index": 0.95,
+        "lambda_per_s": 8.987814472511886,
+        "dev_train_mean_utilization": 1.0096402627580305,
+        "dev_eval_all_calls_mean_utilization": 1.0272597057727313,
+        "clean_primary_all_calls_mean_utilization": 1.0530152050822614,
+        "clean_repro_all_calls_mean_utilization": 1.0566281768064825,
+        "historical_contended_all_calls_mean_utilization": 2.8255240797650663
+      },
+      "1.10": {
+        "reference_nominal_load_index": 1.1,
+        "lambda_per_s": 10.406943073434816,
+        "dev_train_mean_utilization": 1.1690571463514037,
+        "dev_eval_all_calls_mean_utilization": 1.1894586066842154,
+        "clean_primary_all_calls_mean_utilization": 1.2192807637794607,
+        "clean_repro_all_calls_mean_utilization": 1.2234642047232958,
+        "historical_contended_all_calls_mean_utilization": 3.271659460780603
+      }
+    },
+    "added_scenarios": [
+      {
+        "name": "L060_poisson_near",
+        "load_index": 0.6,
+        "lambda_per_s": 5.6765144036917174,
+        "traffic": "poisson",
+        "network": "near",
+        "rtt_low_s": 0.01902575988,
+        "rtt_high_s": 0.03382357312,
+        "rtt_jitter_s": 0.00581342663
+      },
+      {
+        "name": "L060_poisson_variable",
+        "load_index": 0.6,
+        "lambda_per_s": 5.6765144036917174,
+        "traffic": "poisson",
+        "network": "variable",
+        "rtt_low_s": 0.0475643997,
+        "rtt_high_s": 0.1638329323,
+        "rtt_jitter_s": 0.025367679839999997
+      },
+      {
+        "name": "L060_burst_near",
+        "load_index": 0.6,
+        "lambda_per_s": 5.6765144036917174,
+        "traffic": "burst",
+        "network": "near",
+        "rtt_low_s": 0.01902575988,
+        "rtt_high_s": 0.03382357312,
+        "rtt_jitter_s": 0.00581342663
+      },
+      {
+        "name": "L060_burst_variable",
+        "load_index": 0.6,
+        "lambda_per_s": 5.6765144036917174,
+        "traffic": "burst",
+        "network": "variable",
+        "rtt_low_s": 0.0475643997,
+        "rtt_high_s": 0.1638329323,
+        "rtt_jitter_s": 0.025367679839999997
+      },
+      {
+        "name": "L095_poisson_near",
+        "load_index": 0.95,
+        "lambda_per_s": 8.987814472511886,
+        "traffic": "poisson",
+        "network": "near",
+        "rtt_low_s": 0.01902575988,
+        "rtt_high_s": 0.03382357312,
+        "rtt_jitter_s": 0.00581342663
+      },
+      {
+        "name": "L095_poisson_variable",
+        "load_index": 0.95,
+        "lambda_per_s": 8.987814472511886,
+        "traffic": "poisson",
+        "network": "variable",
+        "rtt_low_s": 0.0475643997,
+        "rtt_high_s": 0.1638329323,
+        "rtt_jitter_s": 0.025367679839999997
+      },
+      {
+        "name": "L095_burst_near",
+        "load_index": 0.95,
+        "lambda_per_s": 8.987814472511886,
+        "traffic": "burst",
+        "network": "near",
+        "rtt_low_s": 0.01902575988,
+        "rtt_high_s": 0.03382357312,
+        "rtt_jitter_s": 0.00581342663
+      },
+      {
+        "name": "L095_burst_variable",
+        "load_index": 0.95,
+        "lambda_per_s": 8.987814472511886,
+        "traffic": "burst",
+        "network": "variable",
+        "rtt_low_s": 0.0475643997,
+        "rtt_high_s": 0.1638329323,
+        "rtt_jitter_s": 0.025367679839999997
+      }
+    ],
+    "step_cut_formula": "cuts = [1/3 * 598 / lambda_per_s, 2/3 * 598 / lambda_per_s] (identical to Stage 7A/7B/49)",
+    "final_seeds": [
+      47061,
+      47062,
+      47063,
+      47064,
+      47065,
+      47066,
+      47067,
+      47068,
+      47069,
+      47070
+    ],
+    "budgets_pct": [
+      5,
+      10,
+      20
+    ],
+    "shifts": {
+      "original": 1.0,
+      "plus15": 1.15,
+      "plus30": 1.3,
+      "step": [
+        1.0,
+        1.15,
+        1.3
+      ]
+    },
+    "traces_evaluated": [
+      "Clean Primary",
+      "Clean Repro",
+      "Historical Contended"
+    ]
+  },
+  "experiment_C_competitive_online_baselines": {
+    "new_policies": {
+      "rolling80": "Fixed risk quantile q=0.80 + online 48-sample residual window with n0=24 dev OOF shrinkage + Reserve-and-Settle ledger (equivalent to Stage 7A no_dynamic)",
+      "rolling85": "Fixed risk quantile q=0.85 + online 48-sample residual window with n0=24 dev OOF shrinkage + Reserve-and-Settle ledger",
+      "rolling90": "Fixed risk quantile q=0.90 + online 48-sample residual window with n0=24 dev OOF shrinkage + Reserve-and-Settle ledger",
+      "rolling95": "Fixed risk quantile q=0.95 + online 48-sample residual window with n0=24 dev OOF shrinkage + Reserve-and-Settle ledger",
+      "feedback_only": "Mechanism ablation of proposed algorithm: p_deadline=p_queue=p_budget=0, q_t = clip(0.80 + 0.12*max(0, ewma_cloud - 0.10), 0.80, 0.98) + online residual window + Reserve-and-Settle ledger (zero new parameters)",
+      "aci_router": "Literature baseline adapted from Gibbs & Candes (2021) Adaptive Conformal Inference: miscoverage alpha_tilde_0=0.10 (q_0=0.90), updated on cloud return via alpha_tilde <- clip(alpha_tilde + gamma_aci*(0.10 - 1{eps_cloud > m_cloud}), 0.02, 0.20), q_t = 1 - alpha_tilde, with online residual window + Reserve-and-Settle ledger",
+      "call_ratio": "Online non-anticipating call-ratio router (Farinhas et al. 2025 / RouteLMT style): hard batch call-count cap K_max = floor(beta * N + 1e-9), online threshold theta_0 = Q_{1-beta}(dev OOF gain_C), updated per request via theta <- theta + eta_call*(1{z_i=1} - beta), admitting when gain_C > 0, gain_C >= theta_t, zero-margin cloud response <= D, and K_cloud + 1 <= K_max (no compute-time ledger)",
+      "call_ratio_ledger": "Hybrid control: identical to call_ratio plus zero-margin cloud compute-time reservation U_t + R_t^0 + pred_cloud_s <= B, isolating budget accounting unit from adaptive residual risk margins"
+    },
+    "dev_only_hyperparameter_selection": {
+      "selection_dataset": "598-sentence Development evaluation set across all 144 conditions x 10 seeds (1440 replays per candidate)",
+      "aci_gamma_candidates": [
+        0.005,
+        0.01,
+        0.02,
+        0.05
+      ],
+      "aci_selection_rule": "Among candidates achieving full-grid budget_satisfaction_rate within 0.5 percentage points of the maximum candidate budget_satisfaction_rate on Dev (1440 replays), select the candidate with highest full-grid mean timely_comet (tie-breaker: lowest cumulative_overrun_s).",
+      "call_ratio_eta_candidates": [
+        0.0,
+        0.005,
+        0.01,
+        0.02
+      ],
+      "call_ratio_initial_thresholds_dev_oof": {
+        "5": 0.14227051305792196,
+        "10": 0.132548242024707,
+        "20": 0.11622982735825506
+      },
+      "call_ratio_selection_rule": "Pure call-ratio routers optimize translation quality under a call-share constraint (without observing compute-time budget B). Select eta_call on Dev (1440 replays) maximizing full-grid mean timely_comet (tie-breaker: highest mean_comet). Apply the same selected eta_call to call_ratio_ledger.",
+      "prohibit_test_set_tuning": true
+    },
+    "pareto_recomputation_rule": "Keep original 10-policy Pareto table intact for pre-locked validation; recompute 3-objective budget-feasible Pareto frontier (10/10 replays satisfied per condition) across the expanded 18-policy set (10 original + 8 supplementary policies) across all 144 conditions on each trace.",
+    "bootstrap": {
+      "seed": 47081,
+      "replicates": 4000,
+      "replay_bootstrap": "common seed blocks, equal condition weights",
+      "prediction_seed": 47082,
+      "predictor_bootstrap": "article block resampling for C minus A",
+      "near_actual_spend": {
+        "strong_baselines": [
+          "fixed80",
+          "fixed85",
+          "fixed90",
+          "fixed95",
+          "queue_cost"
+        ],
+        "primary_abs_gap_fraction_cap": 0.05,
+        "sensitivity_abs_gap_fraction_cap": 0.02,
+        "max_gap_fraction_mean_spend": 0.1,
+        "min_matched_units_for_ci": 5,
+        "rule": "same scenario, shift, budget and seed; require both feasible and gap <= min(cap fraction * B, 10% of pair mean spending)"
+      },
+      "pareto": {
+        "objectives": [
+          "maximize mean COMET",
+          "minimize actual cloud seconds",
+          "minimize late rate"
+        ],
+        "feasibility": "also compute frontier requiring 10/10 budget-feasible runs; no tolerance beyond 1e-10"
+      },
+      "conditional_ontime_comet": "per replay sum of COMET for on-time requests divided by on-time count; undefined if no request on time; report denominator"
+    }
+  },
+  "experiment_D_development_sensitivity_and_dynamics": {
+    "dataset": "598-sentence Development set ONLY (seeds 46061-46070, 144 conditions = 1440 replays per configuration)",
+    "oat_parameter_grid": {
+      "window": [
+        16,
+        32,
+        48,
+        64,
+        96
+      ],
+      "shrink": [
+        12,
+        24,
+        48
+      ],
+      "ewma_historical_lambda": [
+        0.8,
+        0.88,
+        0.95
+      ],
+      "pressure_range": [
+        0.05,
+        0.1,
+        0.15,
+        0.2
+      ],
+      "base_and_min_q": [
+        0.75,
+        0.8,
+        0.85,
+        0.9
+      ],
+      "budget_floor": [
+        0.05,
+        0.1,
+        0.15,
+        0.2
+      ]
+    },
+    "step_shift_trajectory_audit": "Extract per-decision risk quantile q_t, cloud safety margin m_t, EWMA exceedance, and cumulative budget utilization across step-shift transitions (1.00 -> 1.15 -> 1.30) on Development main scenario L080_burst_variable (5% and 20% budgets) and L080_poisson_near.",
+    "rejection_reason_breakdown": "Tabulate cloud rejection reasons (budget, deadline, quality per second) on Development and Final traces across 5%, 10%, and 20% budgets to explain loose-budget utilization objectively."
+  },
+  "environment": {
+    "python_executable": "/Users/ljg/Documents/多语言机器翻译云边协同任务卸载/.venv/bin/python",
+    "python_version": "3.12.16",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "stage7a_design_sha256": "dba942d75095e91ab2342dcde85385ae8080b761be9dec29cb70945f5eacfa61",
+    "stage7b_freeze_sha256": "42c376518e79c9da730b4f07cf89d56a058c5ca877a549c00182a97c7763eb07"
+  }
+}

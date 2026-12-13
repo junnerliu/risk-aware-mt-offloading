@@ -1,0 +1,46 @@
+{
+  "protocol_sha256": "2177c881a3ba01e981f7105a1c51fa864a53567fb0acdc8b1aede1d123d5f4b9",
+  "stage7a_regression_cases_verified": 6,
+  "stage7a_max_abs_metric_diff": 0.0,
+  "non_anticipation_policies_verified": [
+    "adaptive",
+    "rolling90",
+    "feedback_only",
+    "aci_router",
+    "call_ratio",
+    "call_ratio_ledger"
+  ],
+  "non_anticipation_prefix_tasks_checked": 200,
+  "aci_direction_check": {
+    "q_init": 0.9,
+    "q_after_miscoverage": 0.918,
+    "q_after_coverage": 0.916
+  },
+  "prop3_zero_error_counterexample": {
+    "budget_s": 1.0,
+    "tasks": [
+      [
+        0.0,
+        0.8
+      ],
+      [
+        0.1,
+        0.8
+      ],
+      [
+        0.2,
+        0.8
+      ]
+    ],
+    "unreserved_admitted_count": 3,
+    "unreserved_overrun_s": 1.4000000000000004,
+    "reserved_admitted_count": 1,
+    "reserved_overrun_s": 0.0
+  },
+  "prop4_random_queue_states_verified": 300,
+  "shrinkage_weight_bounds": {
+    "w_0": 0.0,
+    "w_48_n0_24": 0.6666666666666666,
+    "strictly_bounded_by_two_thirds": true
+  }
+}

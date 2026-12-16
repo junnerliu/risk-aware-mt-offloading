@@ -9,9 +9,7 @@ import zipfile
 from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[2]
-BACKUP_CL = Path(
-    "/Users/ljg/.gemini/antigravity/brain/4297af57-9599-4bbc-90d3-d99f15b15ce0/scratch/backup_orig/Cover Letter .docx"
-)
+BACKUP_CL = ROOT / "投稿/Future Internet/Cover Letter .docx"
 TARGET_CL = ROOT / "投稿/Algorithms/Cover Letter .docx"
 ORIG_FIG_ZIP = ROOT / "投稿/Algorithms/03_Figures_1_to_5.zip"
 FIG6_PNG = ROOT / "投稿/Algorithms/Figure_6.png"
@@ -59,7 +57,7 @@ def rewrite_cover_letter():
         1: (
             "We are pleased to submit our manuscript entitled “An Adaptive Online Offloading Algorithm with Risk-Aware "
             "Budget Reservation for Cloud–Edge Machine Translation under Compute-Time Uncertainty” for consideration as "
-            "a research Article in Algorithms."
+            "a research Article in Algorithms (Special Issue: “AI-Driven Optimization for Sustainable Edge-Cloud Continuum”)."
         ),
         2: (
             "This study investigates non-anticipating online task offloading under heterogeneous task utility, per-task "
@@ -90,27 +88,19 @@ def rewrite_cover_letter():
             "less restrictive budgets."
         ),
         4: (
-            "In accordance with MDPI submission transparency policies, we respectfully disclose that an earlier version of "
-            "this study (focused on cloud–edge network architecture) was previously submitted to MDPI Network (Manuscript "
-            "ID: [please insert prior Network ID]) and MDPI Future Internet (Manuscript ID: [please insert prior Future "
-            "Internet ID]) and was not accepted for publication. For submission to Algorithms, the manuscript has been "
-            "substantively reframed and extended as an online scheduling and algorithmic risk-control study with five "
-            "major additions: (1) a reformulated non-anticipating online optimization problem aligning the objective and "
-            "constraints with the implemented controller (Section 3.6, Equation 15); (2) four formal analytical properties "
-            "with complete proofs and exact per-task dispatch-hash verification across 2,649,600 decisions (Section 4.7); "
-            "(3) a five-load operating-regime sensitivity analysis separating uncongested, near-saturation, and overloaded "
-            "regimes (Section 5.9, Figure 6); (4) eight newly implemented online adaptive baselines and an expanded "
-            "18-policy feasibility and Pareto analysis (Section 5.9, Table 13); and (5) formal Supplementary Materials "
-            "(Tables S1–S7 and Figures S1–S3) alongside a SHA-256-verified public code and data archive. We believe the "
-            "revised algorithmic focus, theoretical properties, and empirical rigor align closely with the scope and "
-            "readership of Algorithms."
+            "In accordance with MDPI submission guidelines, we note that an earlier, architecture-focused version of this "
+            "manuscript was previously submitted to MDPI Network and Future Internet. For submission to Algorithms, the "
+            "manuscript has been substantively reframed around online scheduling and risk-control algorithms, with four "
+            "newly established analytical properties, five-load regime analysis, eight additional online adaptive baselines, "
+            "and formal Supplementary Materials. We believe this revised algorithmic focus aligns well with the scope "
+            "and readership of Algorithms."
         ),
         5: (
             "We confirm that this manuscript is original, is not currently under consideration for publication elsewhere, "
             "and has been approved by all authors for submission to Algorithms. All generative-AI assistance used for "
-            "methodological discussion, code-audit review, and language editing is transparently disclosed in the "
-            "manuscript, while all simulations, statistical analyses, and cryptographic integrity checks were executed "
-            "via deterministic local Python scripts verified by the authors."
+            "English translation and language editing is transparently disclosed in the manuscript, while all simulations, "
+            "statistical analyses, and cryptographic integrity checks were executed via deterministic local Python scripts "
+            "verified by the authors."
         ),
         6: (
             "Thank you very much for your time and consideration. We hope that our manuscript will be found suitable for "

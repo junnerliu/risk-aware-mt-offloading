@@ -16,9 +16,7 @@ import pandas as pd
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BACKUP_DOCX = Path(
-    "/Users/ljg/.gemini/antigravity/brain/4297af57-9599-4bbc-90d3-d99f15b15ce0/scratch/backup_orig/Manuscript with author details.docx"
-)
+BACKUP_DOCX = ROOT / "投稿/Future Internet/Manuscript with author details.docx"
 OUT_DOCX = ROOT / "投稿/Algorithms/Supplementary_Materials.docx"
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -321,11 +319,12 @@ def build_supplementary_docx():
     elems.append(
         make_p(
             body_tpl,
-            "This document provides the complete supplementary tables (Tables S1–S7), supplementary figures (Figures S1–S3), "
-            "and reproducibility inventory accompanying the main manuscript. All numerical results are generated programmatically "
-            "from deterministic local Python scripts without modifying the frozen predictors, frozen core offloading algorithm, "
-            "or pre-locked primary held-out evaluation. Machine-readable full CSV datasets and SHA-256 verification manifests "
-            "are archived in the public repository (https://github.com/junnerliu/risk-aware-mt-offloading).",
+            "This document provides the complete supplementary tables (Tables S1–S8), supplementary figures (Figures S1–S3), "
+            "and three-tier reproducibility inventory accompanying the main manuscript. All numerical results are generated "
+            "programmatically with automated row-count and key-metric assertions from deterministic local Python scripts "
+            "without modifying the frozen predictors, frozen core offloading algorithm, or pre-locked primary held-out "
+            "evaluation. Machine-readable full CSV datasets and SHA-256 verification manifests are archived in the public "
+            "repository (https://github.com/junnerliu/risk-aware-mt-offloading).",
             parse_math=False,
         )
     )
@@ -341,7 +340,7 @@ def build_supplementary_docx():
 
     # Build lookup for latency extra metrics (MAPE, P95 abs error, SU) from Stage 5 (Dev 598) & Stage 7B (Final 414)
     lat_extra = {}
-    for cohort_key, df_src in [("Stage 5: dev evaluation", df_s5p), ("Stage 7B: final held-out", df_s7p)]:
+    for cohort_key, df_src in [("Stage 5: devtest development", df_s5p), ("Stage 7B: final held-out test", df_s7p)]:
         for _, r in df_src.iterrows():
             if r["target"] in ("OPUS", "HY") and r["method"] in ("A", "C"):
                 tgt_norm = "OPUS-MT time" if r["target"] == "OPUS" else "HY-MT1.5 time"
@@ -352,13 +351,12 @@ def build_supplementary_docx():
     s1_rows = []
     scope_map = {
         "Stage 4: dev out-of-fold": "Dev OOF (917)",
-        "Stage 5: dev evaluation": "Dev Eval (598)",
-        "Stage 7B: final held-out": "Final Held-Out (414)",
+        "Stage 5: devtest development": "Devtest Development (598)",
+        "Stage 7B: final held-out test": "Final Held-Out Test (414)",
     }
     for scope_key, scope_lbl in scope_map.items():
         sub = df_t2[df_t2["Evidence scope"] == scope_key]
-        if len(sub) == 0:
-            continue
+        assert len(sub) >= 6, f"Table S1 integrity check failed: cohort {scope_key!r} returned {len(sub)} rows!"
         s1_rows.append(([f"Cohort: {scope_lbl}"], False, True))
         for _, r in sub.iterrows():
             tgt = str(r["Target"])
@@ -379,7 +377,28 @@ def build_supplementary_docx():
                 extra_s = "—"
             s1_rows.append(([f"{r['Direction']} | {tgt}", feat, mae_s, rmse_s, r2_s, rho_s, extra_s], is_comb, False))
 
-    s1_rows.append((["Final Held-Out (414; en-zh) Latency Baselines & Three-Trace OPUS-MT Re-Evaluation"], False, True))
+    s1_rows.append((["Final Held-Out (414; en-zh) Gain/Latency Baselines & Three-Trace OPUS-MT Re-Evaluation"], False, True))
+    # Include Final COMET gain length & mean baselines (quality_mean scope)
+    for m_code, m_lbl in [("length", "Length baseline"), ("mean", "Historical mean")]:
+        sub_g = df_s7p[(df_s7p["direction"] == "en-zh") & (df_s7p["target"] == "gain") & (df_s7p["scope"] == "quality_mean") & (df_s7p["method"] == m_code)]
+        assert len(sub_g) == 1
+        r = sub_g.iloc[0]
+        rho_txt = f"{r['spearman']:.4f}" if pd.notna(r["spearman"]) else "—"
+        s1_rows.append(
+            (
+                [
+                    "en-zh | COMET gain",
+                    m_lbl,
+                    f"{r['mae']:.4f}",
+                    f"{r['rmse']:.4f}",
+                    f"{r['r2']:.4f}",
+                    rho_txt,
+                    f"AUROC {r['auroc']:.3f} | AP {r['average_precision']:.3f}",
+                ],
+                False,
+                False,
+            )
+        )
     # Include Final HY-MT1.5 length & mean baselines
     for m_code, m_lbl in [("length", "Length baseline"), ("mean", "Historical mean")]:
         sub_hy = df_s7p[(df_s7p["direction"] == "en-zh") & (df_s7p["target"] == "HY") & (df_s7p["method"] == m_code)]
@@ -628,8 +647,9 @@ def build_supplementary_docx():
     elems.append(make_p(h1_tpl, "S4. Online Competitive Baselines and Paired Seed-Block Bootstrap Intervals", bold=True))
     df_expc = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/ExpC_三轨迹在线竞争基准对比与配对区间.csv")
 
-    comp_order = ["aci_router", "rolling95", "rolling90", "rolling85", "feedback_only", "fixed95", "call_ratio_ledger", "call_ratio"]
+    comp_order = ["aci_router", "rolling95", "rolling90", "rolling85", "rolling80", "feedback_only", "fixed95", "call_ratio_ledger", "call_ratio"]
     s4_rows = []
+    s4_data_cnt = 0
     for tr_name in ["Clean Primary", "Clean Repro", "Historical Contended"]:
         for sl_key, sl_lbl in [
             ("P1_5pct_plus30", "P1: 5% Budget, +30% Cloud Slowdown (120 Replays)"),
@@ -640,8 +660,7 @@ def build_supplementary_docx():
             sub_tr = df_expc[(df_expc["trace"] == tr_name) & (df_expc["slice"] == sl_key)]
             for comp in comp_order:
                 csub = sub_tr[sub_tr["comparator"] == comp].set_index("metric")
-                if len(csub) == 0:
-                    continue
+                assert len(csub) >= 5, f"Missing ExpC metrics for {tr_name} {sl_key} {comp}"
                 bs = csub.loc["budget_satisfied"]
                 ov = csub.loc["cumulative_overrun_s"]
                 tc = csub.loc["timely_comet"]
@@ -660,12 +679,28 @@ def build_supplementary_docx():
                         False,
                     )
                 )
+                s4_data_cnt += 1
+    assert s4_data_cnt == 81, f"Expected 81 comparator rows in Table S4, got {s4_data_cnt}"
+
+    # Programmatically extract Adaptive Clean Primary means from the exact same df_expc table (zero manual constants!)
+    def _ad_slice_str(sl_k: str) -> str:
+        m = df_expc[(df_expc["trace"] == "Clean Primary") & (df_expc["slice"] == sl_k) & (df_expc["comparator"] == "fixed95")].set_index("metric")
+        return (
+            f"{m.loc['budget_satisfied', 'adaptive_mean']:.2f}%, "
+            f"{m.loc['cumulative_overrun_s', 'adaptive_mean']:.3f} s, "
+            f"{m.loc['timely_comet', 'adaptive_mean']:.4f}, "
+            f"{m.loc['late_rate', 'adaptive_mean']:.2f}%, and "
+            f"{m.loc['mean_comet', 'adaptive_mean']:.4f}"
+        )
 
     elems.append(
         make_p(
             cap_tpl,
-            "Table S4. Supplementary online-baseline comparisons across three held-out traces. Each cell reports comparator mean "
-            "and paired difference (Adaptive minus comparator) with nominal 95% seed-block Bootstrap CI (10 CRN seed blocks, 4,000 resamples).",
+            "Table S4. Supplementary online-baseline comparisons across three held-out traces (all eight newly added online "
+            "policies plus Fixed P95 reference). Budget satisfaction and on-time COMET columns report comparator mean and "
+            "paired difference (Adaptive minus comparator) with nominal 95% seed-block Bootstrap CI (10 CRN seed blocks, "
+            "4,000 resamples); overrun, late-rate, and mean-COMET columns report means and point differences (full 9-metric "
+            "CI archive in repository).",
         )
     )
     elems.append(
@@ -686,9 +721,10 @@ def build_supplementary_docx():
     elems.append(
         make_p(
             note_tpl,
-            "Note. Adaptive means on Clean Primary: P1 sat 99.17% (overrun 0.06 s, timely 0.5117, late 37.98%, mean 0.8112); "
-            "P2 sat 100.00% (overrun 0.00 s, timely 0.5839, late 29.33%, mean 0.8205); All-144 sat 98.96% (overrun 0.67 s, timely 0.5432, "
-            "late 33.71%, mean 0.8155). Nominal CIs are exploratory and unadjusted for multiplicity.",
+            f"Note. For Adaptive on Clean Primary, budget compliance, cumulative overrun, on-time COMET, deadline-miss rate, "
+            f"and mean COMET were {_ad_slice_str('P1_5pct_plus30')} in P1 and {_ad_slice_str('P2_20pct_step')} in P2. "
+            f"Across all 1,440 replays, the corresponding values were {_ad_slice_str('ALL_144_CONDITIONS')}. "
+            f"Intervals are nominal and unadjusted for multiple comparisons.",
             italic=True,
         )
     )
@@ -830,23 +866,32 @@ def build_supplementary_docx():
             )
         )
 
-    s7_rows.append((["Panel B: Priority-Ordered First-Failing Cloud Admission Gate Breakdown for Adaptive (Clean Primary & Dev)"], False, True))
-    for cohort_name in ["Clean Primary", "Clean Repro", "Historical Contended", "Development (598)"]:
-        sub_r = df_rej[(df_rej["cohort"] == cohort_name) & (df_rej["policy"] == "adaptive")]
+    s7_rows.append((["Panel B: Priority-Ordered First-Failing Cloud Admission Gate Breakdown for Adaptive (All 3 Final Traces & Dev)"], False, True))
+    s7b_cnt = 0
+    for cohort_key, cohort_lbl in [
+        ("Final - Clean Primary", "Clean Primary (414)"),
+        ("Final - Clean Repro", "Clean Repro (414)"),
+        ("Final - Historical Contended", "Historical Contended (414)"),
+        ("Development (598)", "Development (598)"),
+    ]:
+        sub_r = df_rej[(df_rej["cohort"] == cohort_key) & (df_rej["policy"] == "adaptive")].sort_values("budget_pct")
+        assert len(sub_r) == 3, f"Table S7-B integrity check failed: {cohort_key!r} returned {len(sub_r)} rows!"
         for _, r in sub_r.iterrows():
             s7_rows.append(
                 (
                     [
-                        f"{cohort_name} — {int(r['budget_pct'])}% Budget",
+                        f"{cohort_lbl} — {int(r['budget_pct'])}% Budget",
                         f"Admitted: {r['cloud_admitted_pct']:.2f}%",
                         f"Budget gate: {r['rejected_budget_pct']:.2f}%",
                         f"Deadline gate: {r['rejected_deadline_pct']:.2f}%",
                         f"Quality/ratio: {r['rejected_quality_per_s_pct']:.2f}% (Util: {r['mean_budget_utilization_pct']:.1f}%)",
                     ],
-                    cohort_name == "Clean Primary" and int(r["budget_pct"]) == 20,
+                    cohort_key == "Final - Clean Primary" and int(r["budget_pct"]) == 20,
                     False,
                 )
             )
+            s7b_cnt += 1
+    assert s7b_cnt == 12, f"Expected 12 rows in Table S7-B, got {s7b_cnt}"
 
     elems.append(
         make_p(
@@ -874,6 +919,122 @@ def build_supplementary_docx():
     )
 
     # -------------------------------------------------------------------------
+    # TABLE S8: Post-Hoc Upper-Quantile (P98), 20%-Budget 4-Shift, and 414-Horizon Sensitivity
+    # -------------------------------------------------------------------------
+    elems.append(make_p(h1_tpl, "S8. Post-Hoc Upper-Quantile Ceiling (P98), Slowdown-Pattern, and Step-Horizon Sensitivity", bold=True))
+    df_ph = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/Posthoc_P98_and_Horizon414_Summary.csv")
+    df_ph_ci = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/Posthoc_P98_and_Horizon414_PairedCI.csv")
+    df_p20 = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/Posthoc_Expanded20_Pareto.csv")
+    df_b20 = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/Posthoc_B20_FourShifts_Ceiling_Sensitivity.csv")
+    df_exp = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/Posthoc_Step_Horizon414_Exposure.csv")
+
+    s8_rows = [
+        (["Panel A: Post-Hoc Upper-Quantile Ceiling Sensitivity (Fixed P98 & Rolling P98 vs. Adaptive, Horizon = 598)"], False, True),
+    ]
+    p98_lbls = {
+        "adaptive": "Adaptive (q ∈ [0.80, 0.98])",
+        "rolling98": "Rolling P98 (post-hoc ceiling)",
+        "fixed98": "Fixed P98 (post-hoc ceiling)",
+        "rolling95": "Rolling P95",
+        "aci_router": "ACI-based Router",
+    }
+    for pol_k in ["adaptive", "rolling98", "fixed98", "rolling95", "aci_router"]:
+        feas_str = []
+        for tr_n in ["Clean Primary", "Clean Repro", "Historical Contended"]:
+            rp20 = df_p20[(df_p20["trace"] == tr_n) & (df_p20["policy"] == pol_k)].iloc[0]
+            feas_str.append(f"{int(rp20['feasible'])}/{int(rp20['pareto_feasible'])}")
+        p1_cp = df_ph[(df_ph["trace"] == "Clean Primary") & (df_ph["horizon"] == 598) & (df_ph["scope"] == "P1") & (df_ph["policy"] == pol_k)].iloc[0]
+        p2_cp = df_ph[(df_ph["trace"] == "Clean Primary") & (df_ph["horizon"] == 598) & (df_ph["scope"] == "P2") & (df_ph["policy"] == pol_k)].iloc[0]
+        all_cp = df_ph[(df_ph["trace"] == "Clean Primary") & (df_ph["horizon"] == 598) & (df_ph["scope"] == "All144") & (df_ph["policy"] == pol_k)].iloc[0]
+        s8_rows.append(
+            (
+                [
+                    p98_lbls[pol_k],
+                    " | ".join(feas_str),
+                    f"{p1_cp['compliance_pct']:.2f}% ({p1_cp['cumulative_overrun_s']:.3f} s) | {p1_cp['timely_comet']:.4f}",
+                    f"{p2_cp['timely_comet']:.4f} ({p2_cp['mean_cloud_s']:.2f} s)",
+                    f"{all_cp['mean_comet']:.4f} / {all_cp['timely_comet']:.4f} ({all_cp['mean_cloud_s']:.1f} s)",
+                ],
+                pol_k in ("adaptive", "rolling98"),
+                False,
+            )
+        )
+
+    s8_rows.append((["Panel B: Controlled 20%-Budget Slowdown-Pattern Breakdown (Adaptive vs. Rolling P98, 120 Paired Replays/Row)"], False, True))
+    sh_lbl = {"original": "Original (1.00×)", "plus15": "Constant +15%", "plus30": "Constant +30%", "step": "Step (1.00→1.15→1.30)"}
+    for tr_n in ["Clean Primary", "Clean Repro"]:
+        sub_b = df_b20[df_b20["trace"] == tr_n]
+        assert len(sub_b) == 4
+        for _, r in sub_b.iterrows():
+            s8_rows.append(
+                (
+                    [
+                        f"{tr_n} — {sh_lbl[r['shift']]}",
+                        f"100.0% / 100.0%",
+                        f"Adp: {r['adaptive_timely_comet']:.4f} | R98: {r['rolling98_timely_comet']:.4f}",
+                        f"Δ = {r['delta_vs_rolling98_timely']:+.4f} (ACI: {r['aci_timely_comet']:.4f})",
+                        f"Adp: {r['adaptive_cloud_s']:.2f} s | R98: {r['rolling98_cloud_s']:.2f} s",
+                    ],
+                    tr_n == "Clean Primary" and r["shift"] in ("original", "step", "plus30"),
+                    False,
+                )
+            )
+
+    s8_rows.append((["Panel C: Post-Hoc 414-Sentence Step-Horizon Sensitivity in Clean Primary P2 (20% Budget, Step Slowdown)"], False, True))
+    for hz in [598, 414]:
+        rexp = df_exp[df_exp["horizon"] == hz].iloc[0]
+        ci_f85 = df_ph_ci[(df_ph_ci["trace"] == "Clean Primary") & (df_ph_ci["horizon"] == hz) & (df_ph_ci["scope"] == "P2") & (df_ph_ci["comparator"] == "fixed85") & (df_ph_ci["metric"] == "timely_comet")].iloc[0]
+        ci_aci = df_ph_ci[(df_ph_ci["trace"] == "Clean Primary") & (df_ph_ci["horizon"] == hz) & (df_ph_ci["scope"] == "P2") & (df_ph_ci["comparator"] == "aci_router") & (df_ph_ci["metric"] == "timely_comet")].iloc[0]
+        ad_p2 = df_ph[(df_ph["trace"] == "Clean Primary") & (df_ph["horizon"] == hz) & (df_ph["scope"] == "P2") & (df_ph["policy"] == "adaptive")].iloc[0]
+        hz_tag = "Frozen 598-clock" if hz == 598 else "Post-hoc 414-clock"
+        s8_rows.append(
+            (
+                [
+                    f"{hz_tag} ({hz}/(3λ), {2*hz}/(3λ))",
+                    f"Phase-3 arrivals: {rexp['pct_after_second_cut']:.2f}% ({int(rexp['arrivals_after_second_cut'])}/49,680)",
+                    f"Adp timely: {ad_p2['timely_comet']:.4f} (100% sat)",
+                    f"vs. Fixed P85: {ci_f85['delta']:+.4f} [{ci_f85['ci_lo']:+.4f}, {ci_f85['ci_hi']:+.4f}]",
+                    f"vs. ACI: {ci_aci['delta']:+.4f} [{ci_aci['ci_lo']:+.4f}, {ci_aci['ci_hi']:+.4f}]",
+                ],
+                hz == 414,
+                False,
+            )
+        )
+
+    elems.append(
+        make_p(
+            cap_tpl,
+            "Table S8. Post-hoc exploratory sensitivity analyses: upper-quantile ceiling alignment (Fixed P98 and Rolling P98 "
+            "in a 20-policy pool, Panel A), 20%-budget slowdown-pattern comparison (Panel B), and 414-task step-transition "
+            "clock recalibration in P2 (Panel C).",
+        )
+    )
+    elems.append(
+        build_styled_table(
+            tbl_tpl,
+            [
+                "Policy / Regime / Clock",
+                "Feas./Pareto20 or Sat/Exposure",
+                "Clean Primary P1 or Timely Pair",
+                "Clean Primary P2 or Timely Δ [95% CI]",
+                "All-144 Mean/Timely or Cloud Spend",
+            ],
+            s8_rows,
+            [0.23, 0.20, 0.21, 0.19, 0.17],
+            sz_halfpt=13,
+        )
+    )
+    elems.append(
+        make_p(
+            note_tpl,
+            "Note. Panel A column 2 reports 10/10 budget-feasible conditions / 20-policy budget-feasible Pareto counts across "
+            "Clean Primary | Clean Repro | Historical Contended (out of 144 conditions). These post-hoc analyses explain "
+            "operating boundaries without replacing the pre-locked 10-policy or Stage 50 18-policy evaluations.",
+            italic=True,
+        )
+    )
+
+    # -------------------------------------------------------------------------
     # FIGURES S1–S3
     # -------------------------------------------------------------------------
     elems.append(make_p(h1_tpl, "Supplementary Figures", bold=True))
@@ -884,8 +1045,9 @@ def build_supplementary_docx():
             "rIdS1",
             "901",
             "Figure S1",
-            "Figure S1. Five-load operating-regime curves across Clean Primary, Clean Repro, and Historical Contended "
-            "(nominal ρ ∈ {0.45, 0.60, 0.80, 0.95, 1.10} under Poisson and MMPP arrivals; mean across budgets and shifts).",
+            "Figure S1. Five-load operating-regime curves on Clean Primary across four metrics (deadline-miss rate, on-time "
+            "COMET, budget compliance, and cloud compute spend; nominal ρ ∈ {0.45, 0.60, 0.80, 0.95, 1.10} under Poisson and "
+            "MMPP arrivals, averaged across budgets and shifts; complete three-trace numerical values are reported in Table S3).",
         )
     )
     elems.append(
@@ -895,9 +1057,9 @@ def build_supplementary_docx():
             "rIdS2",
             "902",
             "Figure S2",
-            "Figure S2. Online competitive baseline comparisons under P1 (5% budget, +30% cloud slowdown) and expanded "
-            "18-policy 10/10 budget-feasible coverage versus 3-objective Pareto frontier counts across three held-out traces "
-            "(selected representative cloud policies shown; complete 18-policy counts are listed in Table S5).",
+            "Figure S2. (a) Online competitive baseline budget compliance under P1 (5% budget, +30% cloud slowdown); "
+            "(b) expanded 18-policy 10/10 budget-feasible condition counts versus 3-objective budget-feasible Pareto frontier "
+            "appearances across three held-out traces (selected cloud policies plotted; all 18 policies are listed in Table S5).",
         )
     )
     elems.append(
@@ -907,42 +1069,37 @@ def build_supplementary_docx():
             "rIdS3",
             "903",
             "Figure S3",
-            "Figure S3. (a) Time-aligned candidate cloud safety margin trajectories under step slowdowns on the development set "
-            "(horizontal axis denotes normalized simulation arrival clock t / (598/λ), with vertical dashed lines at the exact "
-            "step transitions 1/3 and 2/3; plotted values include all candidate cloud decisions prior to admission filtering); "
-            "(b) one-at-a-time hyperparameter sensitivity across 23 configurations on the 598-sentence development set.",
+            "Figure S3. (a) Time-aligned candidate cloud safety margin trajectories under 5%-budget step slowdowns on the "
+            "598-sentence development set (horizontal axis: normalized simulation arrival clock t / (598/λ), with vertical "
+            "dashed lines at step transitions 1/3 and 2/3; values cover all candidate cloud evaluations prior to admission "
+            "filtering); (b) one-at-a-time hyperparameter sensitivity on the 598-sentence development set for P1 (5% budget, "
+            "+30% cloud slowdown) and all 144 conditions.",
         )
     )
 
     # -------------------------------------------------------------------------
-    # S8: REPRODUCIBILITY & SHA-256 VERIFICATION GUIDE
+    # S9: THREE-TIER REPRODUCIBILITY & SHA-256 VERIFICATION GUIDE
     # -------------------------------------------------------------------------
-    elems.append(make_p(h1_tpl, "S8. Reproducibility Guide and SHA-256 Verification Inventory", bold=True))
+    elems.append(make_p(h1_tpl, "S9. Three-Tier Reproducibility Guide and SHA-256 Verification Inventory", bold=True))
     manifest = json.loads((ROOT / "03_实验结果/Algorithms补充实验/SHA256_Manifest.json").read_text())
     up_cnt = manifest.get("upstream_immutability_verification", {}).get("checked_files", 351)
     s50_cnt = manifest.get("n_stage50_deliverables", 35)
     elems.append(
         make_p(
             body_tpl,
-            f"All primary and supplementary experiments are fully reproducible from the public repository "
-            f"(https://github.com/junnerliu/risk-aware-mt-offloading) under Python 3.12 with deterministic common random number "
-            f"(CRN) seeds. Immutable upstream artifacts ({up_cnt} verified files spanning model profiling, frozen predictors, "
-            f"development stress tests, and three-trace held-out replays) and supplementary deliverables ({s50_cnt} verified files "
-            f"including raw replay archives, 7,776-row per-condition Pareto dominance logs, paired Bootstrap tables, figures, and "
-            f"unit-test audits) are cryptographically tracked in 03_实验结果/Algorithms补充实验/SHA256_Manifest.json.",
-            parse_math=False,
-        )
-    )
-    elems.append(
-        make_p(
-            body_tpl,
-            "Deterministic execution order for supplementary analyses: (1) protocol50.py (locks protocol and checks 351 upstream "
-            "SHA-256 hashes); (2) baselines50.py (runs unit tests for Stage 7A identity, non-anticipation, ACI update sign, "
-            "Proposition 3 counterexample, and Proposition 4 300-state sensitivity); (3) run50.py (executes dev-only tuning, "
-            "OAT sensitivity, step trajectories, 3-trace supplementary baselines, and 5-load sweeps); (4) prop1_exact_verify.py "
-            "(verifies exact per-task dispatch hashes across 2,649,600 decisions); (5) analyze50.py (computes seed-block Bootstrap "
-            "intervals and 18-policy Pareto dominance); (6) figures50.py (generates 300-DPI Figure 6 and Figures S1–S3); and "
-            "(7) verify50.py (audits all hashes and writes SHA256_Manifest.json).",
+            f"The public repository (https://github.com/junnerliu/risk-aware-mt-offloading) separates three reproducibility "
+            f"tiers under Python 3.12: (Tier 1 — Statistical Reproduction Directly Runnable from Public Package) run "
+            f"`python code/reproduce_analysis.py` to recompute Table 11, paired 4,000-resample 10-seed-block Bootstrap "
+            f"intervals, and Pareto tables from the archived seed-level replay records in `results/`, and inspect all Stage 50 "
+            f"and post-hoc sensitivity CSVs in `results/stage50_algorithms/`; (Tier 2 — Frozen Discrete-Event Simulation "
+            f"Replay) re-execute the frozen event engine (`code/phase6/sim6.py`, `code/phase7a/replay7.py`, and "
+            f"`code/stage50_algorithms/`) against the frozen advance predictions and arrival/network traces in `data/final_test/` "
+            f"and `data/frozen_config/`; and (Tier 3 — Raw Neural Model Inference & COMET Rescoring) requires downloading the "
+            f"external frozen checkpoints (`Helsinki-NLP/opus-mt-en-zh` rev 408d9bc4, `tencent/HY-MT1.5-1.8B` rev dbad0378, "
+            f"`wmt22-comet-da`) and loading source/reference sentences directly from official FLORES+ (`openlanguagedata/flores_plus` "
+            f"rev 286d1e92, CC BY-SA 4.0) via `python code/fetch_flores_texts.py` so verbatim benchmark sentences are not "
+            f"redistributed to web crawlers. Immutable project artifacts ({up_cnt} upstream files + {s50_cnt} Stage 50 files) "
+            f"are tracked in `MANIFEST.csv` and `SHA256_Manifest.json`.",
             parse_math=False,
         )
     )

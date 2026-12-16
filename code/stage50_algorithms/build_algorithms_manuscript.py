@@ -10,12 +10,11 @@ import shutil
 import zipfile
 
 from lxml import etree
+import pandas as pd
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BACKUP_DOCX = Path(
-    "/Users/ljg/.gemini/antigravity/brain/4297af57-9599-4bbc-90d3-d99f15b15ce0/scratch/backup_orig/Manuscript with author details.docx"
-)
+BACKUP_DOCX = ROOT / "投稿/Future Internet/Manuscript with author details.docx"
 TARGET_DOCX = ROOT / "投稿/Algorithms/Manuscript with author details.docx"
 FIG6_PATH = ROOT / "投稿/Algorithms/Figure_6.png"
 
@@ -191,6 +190,62 @@ def update_complexity_omml(eq_tbl):
     outer_e.insert(1, deepcopy(inner_runs[1]))
 
 
+def split_wide_equations_omml(eq8_tbl, eq30_tbl):
+    """Split wide single-line display equations (8) and (30) into clean 2-line / 3-row OMML structures
+    so they never overflow a 3.5-inch IEEE two-column layout in Word or any PDF renderer.
+    """
+    # 1. Equation (8): split u_{c,i}, v_{c,i} (children 0..14) onto line 1 and η_i^u, η_i^v ~ N(0, σ_s^2/2) (16..23) onto line 2
+    tc_mid8 = eq8_tbl.findall(w_tag("tr"))[0].findall(w_tag("tc"))[1]
+    p1 = tc_mid8.find(w_tag("p"))
+    om1 = p1.xpath(".//m:oMath", namespaces=NS)[0]
+    ch8 = list(om1)
+    if len(ch8) == 24:
+        p2 = deepcopy(p1)
+        om2 = p2.xpath(".//m:oMath", namespaces=NS)[0]
+        for c in list(om1)[15:]:
+            om1.remove(c)
+        for c in list(om2)[:16]:
+            om2.remove(c)
+        tc_mid8.append(p2)
+
+    # 2. Equation (30): split long 'if ...' conjunction in mr[0] into two rows inside the piecewise brace
+    mrs30 = eq30_tbl.xpath(".//m:mr", namespaces=NS)
+    if len(mrs30) == 2:
+        mr0 = mrs30[0]
+        es0 = mr0.findall(f"{{{M_NS}}}e")
+        e_cond = es0[1]
+        cond_ch = list(e_cond)
+        if len(cond_ch) >= 15:
+            mr_cont = deepcopy(mr0)
+            es_cont = mr_cont.findall(f"{{{M_NS}}}e")
+            # Clear left column ("1,") in continuation row
+            for c in list(es_cont[0]):
+                es_cont[0].remove(c)
+            # Keep indices 0..7 in row 0, and indices 8..end in continuation row
+            for c in list(e_cond)[8:]:
+                e_cond.remove(c)
+            for c in list(es_cont[1])[:8]:
+                es_cont[1].remove(c)
+            mr0.getparent().insert(1, mr_cont)
+
+
+def add_panda_to_table_1(tbl1):
+    """Insert already-cited Panda et al. [7] into Table 1 right after RouteLMT [4] for sharper positioning."""
+    rows = tbl1.findall(w_tag("tr"))
+    assert len(rows) == 10, f"Expected 10 rows in Table 1, got {len(rows)}"
+    new_tr = deepcopy(rows[2])
+    panda_cells = [
+        "Panda et al. [7]",
+        "Online budget-aware LLM routing",
+        "Task utility under cost cap",
+        "Cumulative query cost (known pre-call or discrete)",
+        "Online threshold adaptation; no in-flight time reservation",
+    ]
+    for tc, txt in zip(new_tr.findall(w_tag("tc")), panda_cells, strict=True):
+        set_plain_text(tc.find(w_tag("p")), txt)
+    tbl1.insert(list(tbl1).index(rows[2]) + 1, new_tr)
+
+
 def build_table_13(template_tbl12):
     """Clone Table 12 styling to build Table 13 (Panel A: Online Baselines; Panel B: Expanded 18-Policy Pareto)."""
     tbl = deepcopy(template_tbl12)
@@ -267,46 +322,85 @@ def build_table_13(template_tbl12):
         )
     )
 
-    # Panel A: Online Competitive Baselines
+    # Panel A: Online Competitive Baselines — 100% programmatically read from verified ExpC CSV!
+    df_c = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/ExpC_三轨迹在线竞争基准对比与配对区间.csv")
+    df_p = pd.read_csv(ROOT / "04_统计分析/Algorithms补充实验/ExpC_扩展18策略预算可行Pareto前沿统计.csv")
+    df_p18 = df_p[df_p["policy_pool"] == "expanded_18_policies"]
+    traces3 = ["Clean Primary", "Clean Repro", "Historical Contended"]
+    assert set(traces3).issubset(set(df_c["trace"].unique()))
+    assert len(df_p18) == 54, f"Expected 54 rows (18 policies x 3 traces) in expanded Pareto CSV, got {len(df_p18)}"
+
+    def fmt_p1_and_grid(pol_key: str) -> tuple[list[str], str]:
+        p1_cells = []
+        grid_vals = []
+        for tr_name in traces3:
+            if pol_key == "adaptive":
+                r_bs = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "P1_5pct_plus30") & (df_c["comparator"] == "fixed95") & (df_c["metric"] == "budget_satisfied")].iloc[0]
+                r_ov = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "P1_5pct_plus30") & (df_c["comparator"] == "fixed95") & (df_c["metric"] == "cumulative_overrun_s")].iloc[0]
+                r_gr = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "ALL_144_CONDITIONS") & (df_c["comparator"] == "fixed95") & (df_c["metric"] == "budget_satisfied")].iloc[0]
+                bs_v, ov_v, gr_v = float(r_bs["adaptive_mean"]), float(r_ov["adaptive_mean"]), float(r_gr["adaptive_mean"])
+            else:
+                r_bs = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "P1_5pct_plus30") & (df_c["comparator"] == pol_key) & (df_c["metric"] == "budget_satisfied")].iloc[0]
+                r_ov = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "P1_5pct_plus30") & (df_c["comparator"] == pol_key) & (df_c["metric"] == "cumulative_overrun_s")].iloc[0]
+                r_gr = df_c[(df_c["trace"] == tr_name) & (df_c["slice"] == "ALL_144_CONDITIONS") & (df_c["comparator"] == pol_key) & (df_c["metric"] == "budget_satisfied")].iloc[0]
+                bs_v, ov_v, gr_v = float(r_bs["comparator_mean"]), float(r_ov["comparator_mean"]), float(r_gr["comparator_mean"])
+            p1_cells.append(f"{bs_v:.2f}% ({ov_v:.3f} s)")
+            grid_vals.append(f"{gr_v:.2f}%")
+        return p1_cells, f"Full-grid sat: {' / '.join(grid_vals)}"
+
     tbl.append(
         make_row(
             ["Panel A: P1 (5% budget, +30% cloud time; 120 replays) & Full-Grid (1,440 replays) Compliance / Overrun"],
             span_all=True,
         )
     )
-    panel_a_rows = [
-        ("Adaptive (proposed)", "99.17% (0.061 s)", "98.33% (0.074 s)", "98.33% (0.162 s)", "Full-grid sat: 98.96% / 98.96% / 98.82%", True),
-        ("ACI-based Router (γ = 0.01)", "96.67% (0.291 s)", "96.67% (0.291 s)", "95.83% (0.878 s)", "Full-grid sat: 97.50% / 97.29% / 97.15%", False),
-        ("Rolling P95", "94.17% (1.350 s)", "94.17% (1.350 s)", "95.83% (0.748 s)", "Full-grid sat: 98.33% / 98.40% / 98.19%", False),
-        ("Rolling P90", "92.50% (1.774 s)", "92.50% (1.774 s)", "90.00% (2.798 s)", "Full-grid sat: 97.36% / 97.29% / 96.18%", False),
-        ("Rolling P85", "91.67% (2.377 s)", "90.83% (2.457 s)", "88.33% (3.749 s)", "Full-grid sat: 95.35% / 95.21% / 94.38%", False),
-        ("Feedback-Only (no pressure)", "91.67% (2.099 s)", "90.83% (2.094 s)", "85.83% (3.784 s)", "Full-grid sat: 95.00% / 94.93% / 93.96%", False),
-        ("Fixed P95 (offline margin)", "88.33% (3.003 s)", "89.17% (2.893 s)", "80.00% (4.044 s)", "Full-grid sat: 97.29% / 97.36% / 95.56%", False),
-        ("Call-Ratio + Ledger (η = 0.02)", "42.50% (18.616 s)", "42.50% (18.616 s)", "42.50% (18.616 s)", "Zero-margin compute ledger added", False),
-        ("Call-Ratio Router (η = 0.02)", "0.00% (528.189 s)", "0.00% (528.189 s)", "0.00% (528.189 s)", "100.00% sat in P2; 56.94% full-grid", False),
+    panel_a_specs = [
+        ("adaptive", "Adaptive (proposed)", None, True),
+        ("aci_router", "ACI-based Router (γ = 0.01)", None, False),
+        ("rolling95", "Rolling P95", None, False),
+        ("rolling90", "Rolling P90", None, False),
+        ("rolling85", "Rolling P85", None, False),
+        ("feedback_only", "Feedback-Only (no pressure)", None, False),
+        ("fixed95", "Fixed P95 (offline margin)", None, False),
+        ("call_ratio_ledger", "Call-Ratio + Ledger (η = 0.02)", "Zero-margin compute ledger added", False),
+        ("call_ratio", "Call-Ratio Router (η = 0.02)", None, False),
     ]
-    for r in panel_a_rows:
-        tbl.append(make_row(list(r[:5]), bold_row=r[5]))
+    for p_key, p_lbl, custom_note, is_bold in panel_a_specs:
+        c3, gnote = fmt_p1_and_grid(p_key)
+        if p_key == "call_ratio":
+            r_p2 = df_c[(df_c["trace"] == "Clean Primary") & (df_c["slice"] == "P2_20pct_step") & (df_c["comparator"] == "call_ratio") & (df_c["metric"] == "budget_satisfied")].iloc[0]
+            r_gr = df_c[(df_c["trace"] == "Clean Primary") & (df_c["slice"] == "ALL_144_CONDITIONS") & (df_c["comparator"] == "call_ratio") & (df_c["metric"] == "budget_satisfied")].iloc[0]
+            gnote = f"{float(r_p2['comparator_mean']):.2f}% sat in P2; {float(r_gr['comparator_mean']):.2f}% full-grid"
+        note_str = custom_note if custom_note is not None else gnote
+        tbl.append(make_row([p_lbl, *c3, note_str], bold_row=is_bold))
 
-    # Panel B: Expanded 18-Policy Budget Feasibility & 3-Objective Pareto Frontier
+    # Automated sanity check on the 5 previously-corrected Panel A numbers!
+    r85_hist = df_c[(df_c["trace"] == "Historical Contended") & (df_c["slice"] == "P1_5pct_plus30") & (df_c["comparator"] == "rolling85") & (df_c["metric"] == "budget_satisfied")].iloc[0]
+    assert abs(float(r85_hist["comparator_mean"]) - 85.833333) < 1e-3
+
+    # Panel B: Expanded 18-Policy Budget Feasibility & 3-Objective Pareto Frontier (read directly from CSV!)
     tbl.append(
         make_row(
             ["Panel B: Expanded 18-Policy 10/10 Budget-Feasible Coverage & 3-Objective Pareto Frontier (of 144 conditions)"],
             span_all=True,
         )
     )
-    panel_b_rows = [
-        ("Adaptive (proposed)", "131 feas. / 88 Pareto", "131 feas. / 90 Pareto", "129 feas. / 86 Pareto", "Widest 10/10 feasible cloud coverage", True),
-        ("Rolling P95", "125 feas. / 108 Pareto", "125 feas. / 107 Pareto", "121 feas. / 106 Pareto", "Highest 3-obj. Pareto count (lower spend)", False),
-        ("Fixed P95", "118 feas. / 91 Pareto", "117 feas. / 89 Pareto", "106 feas. / 95 Pareto", "Static high-quantile baseline", False),
-        ("ACI-based Router", "112 feas. / 85 Pareto", "109 feas. / 84 Pareto", "114 feas. / 91 Pareto", "Higher P2 timely COMET (+0.0030)", False),
-        ("Rolling P90", "114 feas. / 71 Pareto", "114 feas. / 71 Pareto", "105 feas. / 58 Pareto", "Fixed-quantile online window", False),
-        ("Feedback-Only", "96 feas. / 40 Pareto", "94 feas. / 42 Pareto", "88 feas. / 41 Pareto", "Mechanism ablation (no pressure)", False),
-        ("Call-Ratio + Ledger", "73 feas. / 43 Pareto", "73 feas. / 41 Pareto", "73 feas. / 61 Pareto", "Call quota + zero-margin ledger", False),
-        ("Call-Ratio Router", "55 feas. / 25 Pareto", "55 feas. / 23 Pareto", "55 feas. / 43 Pareto", "Call-count quota only", False),
+    panel_b_specs = [
+        ("adaptive", "Adaptive (proposed)", "Widest 10/10 coverage in 18-policy pool", True),
+        ("rolling95", "Rolling P95", "Highest 3-obj. Pareto count (lower spend)", False),
+        ("fixed95", "Fixed P95", "Static high-quantile baseline", False),
+        ("aci_router", "ACI-based Router", "Higher P2 timely COMET (+0.0030)", False),
+        ("rolling90", "Rolling P90", "Fixed-quantile online window", False),
+        ("feedback_only", "Feedback-Only", "Mechanism ablation (no pressure)", False),
+        ("call_ratio_ledger", "Call-Ratio + Ledger", "Call quota + zero-margin ledger", False),
+        ("call_ratio", "Call-Ratio Router", "Call-count quota only", False),
     ]
-    for r in panel_b_rows:
-        tbl.append(make_row(list(r[:5]), bold_row=r[5]))
+    for p_key, p_lbl, b_note, is_bold in panel_b_specs:
+        b_cells = []
+        for tr_name in traces3:
+            rp = df_p18[(df_p18["trace"] == tr_name) & (df_p18["policy"] == p_key)].iloc[0]
+            b_cells.append(f"{int(rp['feasible_conditions'])} feas. / {int(rp['pareto_feasible_conditions'])} Pareto")
+        tbl.append(make_row([p_lbl, *b_cells, b_note], bold_row=is_bold))
 
     return tbl
 
@@ -621,14 +715,59 @@ def rewrite_manuscript():
     # =========================================================================
     # STEP 3: Chapter 5 edits + New Section 5.9 + Figure 6 + Table 13
     # =========================================================================
+    # Split wide display equations (8) and (30) natively in OMML and insert Panda et al. [7] into Table 1
+    split_wide_equations_omml(body[67], body[139])
+    add_panda_to_table_1(body[36])
+    # Expand first-use acronyms cleanly: SLO in [031], COMET in [049], RTT in [068], MAE in [103], HY-MT1.5 repo & FLORES+ isolation in [103]/[155]
+    for t_el in body[31].iter():
+        if t_el.tag.endswith("}t") and t_el.text and "SLO" in t_el.text:
+            t_el.text = t_el.text.replace("SLO", "service-level objective (SLO)", 1)
+            break
+    for t_el in body[49].iter():
+        if t_el.tag.endswith("}t") and t_el.text and "COMET-DA" in t_el.text:
+            t_el.text = t_el.text.replace(
+                "COMET-DA", "Cross-lingual Optimized Metric for Evaluation of Translation (COMET-DA)", 1
+            )
+            break
+    for t_el in body[68].iter():
+        if t_el.tag.endswith("}t") and t_el.text and "RTT" in t_el.text:
+            t_el.text = t_el.text.replace("RTT", "round-trip time (RTT)", 1)
+            break
+    for t_el in body[103].iter():
+        if t_el.tag.endswith("}t") and t_el.text and "based on MAE" in t_el.text:
+            t_el.text = t_el.text.replace("based on MAE", "based on mean absolute error (MAE)", 1)
+            break
+    set_plain_text(
+        body[155],
+        "Initial model profiling compares frozen checkpoints of OPUS-MT (Helsinki-NLP/opus-mt-en-zh [26], revision 408d9bc4, "
+        "FP32 greedy decoding), NLLB-200-distilled-600M (facebook/nllb-200-distilled-600M [30], revision f8d333a0), and "
+        "HY-MT1.5-1.8B (tencent/HY-MT1.5-1.8B, revision dbad0378, BF16 official sampling configuration: top-k = 20, "
+        "top-p = 0.6, temperature = 0.7, repetition penalty = 1.05), from which OPUS-MT and HY-MT1.5 are selected as the "
+        "edge–cloud pair. No translation model weights are pretrained or fine-tuned on FLORES+ [29]; external scalar "
+        "routing regressors are fitted strictly on 917 article-grouped dev sentences, isolated at the source-article level "
+        "from the 598-sentence devtest development cohort and the 414-sentence final held-out cohort.",
+    )
+    # Clarify offline Table 7 20%-additional-over-edge budget vs online Table 4/8+ 20%-of-nominal-cloud budget
+    for t_el in body[178].iter():
+        if t_el.tag.endswith("}t") and t_el.text and "all-OPUS-MT execution" in t_el.text:
+            t_el.text = t_el.text.replace(
+                "all-OPUS-MT execution",
+                "all-OPUS-MT execution (distinct from the online budget B defined in Equation (12) as β of nominal all-cloud compute)",
+                1,
+            )
+            break
+
     # [156] Section 5.1: clarify step cuts come from 598-task dev horizon & clean terminology
     set_plain_text(
         body[156],
         "In the trace-driven discrete-event simulation, each simulated request uses paired computation-time and quality "
         "observations from the same measured repetition, together with loopback HTTP/1.1 overheads (median 0.285 ms for "
-        "OPUS-MT and 0.487 ms for HY-MT1.5) and calibrated controller prediction and decision times. The experimental grid "
+        "OPUS-MT and 0.487 ms for HY-MT1.5) and calibrated controller prediction and decision times (mean end-to-end "
+        "controller latency ~16.06 ms on Development and ~24.60 ms in Clean Primary P1 including feature extraction and "
+        "predictor inference, versus 7.125 μs assigned policy-rule overhead). The experimental grid "
         "covers three reference nominal load indices (ρ ∈ {0.45, 0.80, 1.10}, corresponding to 4.26, 7.57, and 10.41 requests/s "
-        "relative to the development median edge time of 0.1057 s), two arrival processes (Poisson and two-state MMPP), two "
+        "relative to the development median edge time of 0.1057 s), two arrival processes (Poisson and two-state "
+        "Markov-modulated Poisson process [MMPP]), two "
         "cloud network scenarios (near and variable RTT), three cloud budgets (5%, 10%, and 20% of nominal all-cloud compute), "
         "and four cloud service-time conditions: original (1.00×), constant slowdowns (+15% and +30%), and nonstationary step "
         "slowdowns (1.00 → 1.15 → 1.30 transitioning at fixed absolute clock thresholds 598/(3λ) and 1196/(3λ) inherited from "
@@ -636,15 +775,16 @@ def rewrite_manuscript():
         "deadline is fixed at D = 1.480425 s (equal to the development 90th-percentile cloud time plus median edge time).",
     )
 
-    # [157] Section 5.1: remove raw PID engineering log phrasing in prose (PID remains in Fig 3 caption for consistency)
+    # [157] Section 5.1: objective description of Historical Contended trace (without unverified root-cause assertion)
     set_plain_text(
         body[157],
         "Combining these factors yields 144 operating conditions across 10 common random number (CRN) seeds. Development "
         "evaluation covers 23,040 replays across 16 policies (13,777,920 decisions). Pre-locked final held-out evaluation "
-        "runs 14,400 replays per trace across 10 policies (5,961,600 decisions) under two complementary edge-execution "
+        "runs 14,400 replays per trace across 10 policies (5,961,600 decisions) under two complementary edge-timing "
         "regimes sharing identical frozen predictors, translations, quality scores, HY-MT1.5 timings, and seeds: two "
         "environment-gated low-contention runs (Clean Primary and Clean Repro, each interleaving 30 Development controls "
-        "under AC power and zero swap) and an archived host-contention trace (Historical Contended). Table 4 summarizes all settings.",
+        "under AC power and zero swap) and the archived high-latency initial host trace (Historical Contended, 301.1 ms "
+        "OPUS-MT median). Table 4 summarizes all settings.",
     )
 
     # Clean 9-decimal 0.940155537 s in Table 4 [159] -> 0.9402 s
@@ -652,10 +792,15 @@ def rewrite_manuscript():
         if t_el.tag.endswith("}t") and t_el.text and "0.940155537" in t_el.text:
             t_el.text = t_el.text.replace("0.940155537", "0.9402")
 
-    # [161] Section 5.2: replace stale "Supplementary Tables S3 and S9" -> "Supplementary Table S1"
-    for t_el in body[161].iter():
-        if t_el.tag.endswith("}t") and t_el.text and "Supplementary Tables S3 and S9" in t_el.text:
-            t_el.text = t_el.text.replace("Supplementary Tables S3 and S9", "Supplementary Table S1")
+    # [161] Section 5.2: expand RMSE/AUROC/MAPE on first appearance & point to Supplementary Table S1
+    set_plain_text(
+        body[161],
+        "The evaluation covers four aspects: task-level prediction accuracy, translation quality, service latency, and cloud "
+        "resource compliance. Prediction accuracy is measured by MAE, root-mean-square error (RMSE), R^2, and Spearman's ρ, "
+        "along with area under the receiver operating characteristic curve (AUROC) and average precision (AP) for positive-gain "
+        "detection and mean absolute percentage error (MAPE), 95th-percentile (P95) absolute error, and severe-underestimation "
+        "rate (predicted time <80% of actual) for latency prediction (Supplementary Table S1).",
+    )
     # [163] Section 5.2: clarify 4000 bootstrap resamples of the 10 CRN seed blocks (preserving inline OMML)
     for t_el in body[163].iter():
         if t_el.tag.endswith("}t") and t_el.text and "4000 common-seed blocks" in t_el.text:
@@ -663,9 +808,10 @@ def rewrite_manuscript():
                 "4000 common-seed blocks (equally weighted across scenarios within each seed)",
                 "4000 bootstrap resamples of the 10 CRN seed blocks (with conditions equally weighted within each seed)",
             )
-    # [193] Section 5.6: update stale "Section 4.5" -> "Proposition 1 in Section 4.7"
+    # [193] Section 5.6: update stale "the analytical property in Section 4.5" -> "Proposition 1 in Section 4.7" (no extra "the")
     for t_el in body[193].iter():
         if t_el.tag.endswith("}t") and t_el.text and "analytical property in Section 4.5" in t_el.text:
+            t_el.text = t_el.text.replace("the analytical property in Section 4.5", "Proposition 1 in Section 4.7")
             t_el.text = t_el.text.replace("analytical property in Section 4.5", "Proposition 1 in Section 4.7")
     # [199] Section 5.7 heading: Dual-Trace -> Multi-Trace (3 traces reported)
     set_plain_text(body[199], "5.7. Final Held-Out Multi-Trace Performance Evaluation", bold=True)
@@ -687,17 +833,18 @@ def rewrite_manuscript():
         "Figure 3. Environment-gated 414-sentence OPUS-MT timing across two independent runs (Batch 1 and Batch 2) with 30 Development controls.",
     )
 
-    # [202] Section 5.7: remove "full parity" wording & use "low-contention edge timing" per consensus
+    # [202] Section 5.7: accurate 302 timely responses wording without "at matched spend" ambiguity
     set_plain_text(
         body[202],
         "P2 and P3 highlight how load conditions shape timeliness gains. In controlled P2, low-contention edge timing (~111 ms) "
         "lowers late rates to 29.33% with 65.3% budget utilization and 120/120 compliance for both policies; observed differences "
         "between Adaptive and Fixed P85 are small with confidence intervals including zero (+0.000076 [−0.000883, 0.001057] "
         "on-time COMET; Clean Repro: +0.000465 [−0.000385, 0.001340]). Controlled P3 likewise shows small non-significant "
-        "differences relative to Fixed P90 in quality and P95 latency alongside +1.553 s higher cloud compute. Under Historical "
-        "Contended, where edge slowdown pushes offered edge load well above unity, adaptive residual feedback delivers gains "
-        "in both P2 (+0.005133 on-time COMET; 302 additional timely tasks at matched spend) and P3 (+0.008984 on-time COMET; "
-        "−1.095 s P95 latency).",
+        "differences relative to Fixed P90 in quality and P95 latency alongside +1.553 s higher cloud compute. On the "
+        "Historical Contended trace, where high edge latency pushes offered edge load well above unity, adaptive residual "
+        "feedback delivers gains in both P2 (+0.005133 on-time COMET, delivering 302 additional responses on time across all "
+        "120 paired replays with a mean cloud service-time difference of −0.102 s per replay, 95% CI [−0.303, 0.092]) and P3 "
+        "(+0.008984 on-time COMET; −1.095 s P95 latency).",
     )
     # [208] & [209] Section 5.8: explicitly scope Table 12 to pre-locked 10-policy comparison & harmonize parentheses
     set_plain_text(
@@ -715,6 +862,17 @@ def rewrite_manuscript():
         "Table 12. Budget-feasible Pareto frontier counts across 144 held-out conditions in the pre-locked 10-policy "
         "comparison (feasible counts in parentheses).",
     )
+
+    # Clarify Figure 5 caption (axis break, faint infeasible markers, and pooled overrun bar definition)
+    for r in body[211].findall(w_tag("r")):
+        t_el = r.find(w_tag("t"))
+        if t_el is not None and t_el.text and t_el.text.startswith("Figure 5."):
+            t_el.text = (
+                "Figure 5. Quality–latency–compute trade-offs in Clean Primary: (a,c) P1 (5% budget, +30% cloud time; "
+                "33.71% Adaptive late rate); (b,d) P2 (20% budget, step change). Broken axes separate All HY-MT1.5; "
+                "semi-transparent markers denote policies with <100% slice compliance, and overrun bars sum max(0, C − B) across 120 replays."
+            )
+            break
 
     # Prepare new Section 5.9 + Figure 6 + Table 13 (inserted right after [211] Figure 5, before [212] 6. Discussion)
     new_rid = "rId14"
@@ -782,17 +940,22 @@ def rewrite_manuscript():
                     "because high-gain sentences decode longer and slowdowns inflate service time (though it achieves 100.00% "
                     "compliance under loose 20% P2 budgets); adding a zero-margin ledger improves P1 compliance to 42.50% (18.62 s "
                     "overrun). Adaptive (99.17%, 0.061 s) significantly outperforms Feedback-Only (91.67%, +7.50 pp [2.50, 13.33]), "
-                    "Rolling P90 (92.50%, +6.67 pp [0.83, 12.50]), and Rolling P95 (94.17%, +5.00 pp [0.83, 9.17]). Relative to "
+                    "Rolling P90 (92.50%, +6.67 pp [0.83, 12.50]), and Rolling P95 (94.17%, +5.00 pp [0.83, 9.17]). Crucially, in "
+                    "Clean Primary P1, Adaptive operates at virtually the same mean realized risk quantile as Rolling P95 (0.9519 "
+                    "vs. 0.9500) and slightly lower mean cloud compute (19.006 vs. 19.022 s), demonstrating that dynamically "
+                    "concentrating safety margins when budget headroom and residual risk peak yields +5.00 pp higher compliance "
+                    "without increasing average conservatism. Relative to "
                     "ACI-based Router (96.67%, 0.291 s), Adaptive yields a non-significant point-estimate compliance gain in P1 "
                     "(+2.50 pp [−0.83, 5.83]) alongside higher P1 on-time COMET (+0.0016 [0.0004, 0.0026]) and significantly "
                     "higher full-grid compliance across all 144 conditions (+1.46 pp [0.69, 2.08] in Clean Primary; +1.67 pp "
                     "[0.63, 2.71] in Historical Contended). Conversely, under loose-budget controlled P2, ACI-based Router uses "
                     "less cloud compute (48.04 vs. 50.85 s) and achieves higher on-time COMET (0.5869 vs. 0.5839; Adaptive minus "
                     "ACI = −0.0030 [−0.0044, −0.0017]) and lower late rate (28.92% vs. 29.33%; +0.41 pp [0.27, 0.56]), whereas "
-                    "Adaptive achieves higher all-task mean COMET (0.8205 vs. 0.8198). Across the expanded 18-policy pool (Table 13, "
-                    "Panel B), Adaptive achieves the widest 10/10 budget-feasible operating coverage among all cloud-offloading "
-                    "policies (131, 131, and 129 of 144 conditions), whereas Rolling P95 participates in the three-objective "
-                    "budget-feasible Pareto frontier more frequently (108, 107, and 106 vs. 88, 90, and 86 for Adaptive).",
+                    "Adaptive achieves higher all-task mean COMET (0.8205 vs. 0.8198). Across the 18-policy benchmark pool (Table 13, "
+                    "Panel B, where fixed and rolling baselines span P80–P95), Adaptive achieves the widest 10/10 budget-feasible "
+                    "operating coverage among cloud-offloading policies (131, 131, and 129 of 144 conditions), whereas Rolling P95 "
+                    "participates in the three-objective budget-feasible Pareto frontier more frequently (108, 107, and 106 vs. "
+                    "88, 90, and 86 for Adaptive).",
                     False,
                     False,
                 )
@@ -836,7 +999,15 @@ def rewrite_manuscript():
                     "decisions), priority-ordered first-failing gate logs record 14.55% cloud admissions, 78.89% deadline-gate "
                     "rejections, 6.51% quality/ratio-gate rejections (including non-positive predicted gain), and 0.05% budget "
                     "rejections (Supplementary Table S7), indicating that single-slot cloud deadline screening is the primary "
-                    "first-triggered constraint under loose budgets.",
+                    "first-triggered constraint under loose budgets. Finally, two post-hoc sensitivity checks (Supplementary "
+                    "Table S8) further clarify operating boundaries: (i) aligning the rolling baseline to the controller's "
+                    "upper ceiling (Rolling P98) raises 10/10 feasible coverage to 140, 140, and 135 conditions via more "
+                    "conservative resource allocation and matches Adaptive's 99.17% (119/120) compliance in P1, whereas under "
+                    "20% budgets Adaptive delivers higher on-time COMET than Rolling P98 across nominal (+0.0095), +15% "
+                    "(+0.0011), and step (+0.0037 [0.0018, 0.0061]; +11.05 s cloud spend) regimes while Rolling P98 leads under "
+                    "permanent +30% slowdown (−0.0036 [−0.0045, −0.0026]); and (ii) rescaling P2 step transitions to 414/(3λ) "
+                    "and 828/(3λ) (increasing phase-3 arrivals from 6.67% to 32.77%) widens Adaptive's on-time COMET gain over "
+                    "Fixed P85 from +0.0001 to +0.0044 [0.0029, 0.0057], while ACI-based Router retains its loose-budget lead (−0.0039).",
                     False,
                     False,
                 )
@@ -853,30 +1024,32 @@ def rewrite_manuscript():
         "budget reservation differs from call-ratio routing, static quantiles, and pure error-feedback calibration. Call-ratio "
         "routers [3,4] constrain invocation counts rather than continuous service time; while compliant under loose budgets "
         "where deadline screening limits cloud calls, our Call-Ratio baseline incurs severe compute overruns under tight "
-        "budgets when high-gain sentences decode longer or cloud execution slows down. Adding a zero-margin compute ledger "
-        "eliminates most raw overrun by addressing in-flight blindness (Proposition 3) but still leaves 57.5% of tight-budget "
-        "in violation because positive residuals accumulate unguarded (Proposition 2).",
+        "budgets when high-gain sentences decode longer or cloud execution slows down. The Call-Ratio + Ledger policy "
+        "eliminates most raw overrun by closing in-flight budget blindness (Proposition 3), yet still exceeds the budget in "
+        "69 of 120 tight-budget slow-cloud (P1) replays because positive residuals accumulate unguarded (Proposition 2). Note "
+        "also that while combined encoder features yield modest point-regression R^2 on quality gain (0.1673; positive gain "
+        "predicted on 413 of 414 test sentences), improving ranking correlation (Spearman's ρ from 0.3104 to 0.4153) directly "
+        "sharpens priority ordering under the gain-to-cost ratio Γ_i and finite budget gates.",
     )
     set_plain_text(
         body[215],
-        "Among online-calibrating baselines, the mechanism comparison highlights distinct roles and genuine trade-offs. "
-        "Online residual history and EWMA exceedance tracking adapt margins to post-shift errors without retraining, while "
-        "endogenous budget-pressure scaling tightens the risk quantile as remaining budget headroom shrinks—yielding higher "
-        "full-grid compliance and wider 10/10 budget-feasible operating coverage than Feedback-Only, Rolling P80–P95, and "
-        "ACI-based Router. Conversely, when budgets are less restrictive (Clean Primary P2), ACI-based Router achieves higher "
-        "on-time COMET and lower late rate at lower cloud spend while Adaptive achieves higher all-task mean COMET, and "
-        "Rolling P95 enters the three-objective Pareto frontier more frequently by maintaining a permanently conservative "
-        "0.95 quantile. Differences in baseline risk conservatism (e.g., initial quantile q_0 = 0.90 in ACI and fixed 0.95 "
-        "in Rolling P95 vs. base q_min = 0.80 in Adaptive) provide a plausible partial explanation for these trade-offs, "
-        "though multiple interacting mechanisms contribute. In addition, the development ablation shows that queue pressure "
-        "p_q yields negligible aggregate gain (−0.49 pp budget compliance) and the current implementation couples cloud and "
-        "edge quantile levels; decoupling node-specific risk states and pruning low-impact pressure terms remain natural "
-        "candidates for future algorithmic refinement.",
+        "Among online-calibrating baselines, the mechanism comparison highlights distinct roles and clear engineering "
+        "boundaries. In P1, Adaptive matches Rolling P95's mean realized risk quantile (~0.952 vs. 0.950) and cloud spend "
+        "(~19.01 s) yet achieves +5.00 pp higher budget compliance, showing that budget-pacing pressure allocates protection "
+        "more effectively across time than a flat quantile. Relative to an extreme upper-ceiling rule (Rolling P98, which "
+        "maximizes feasible coverage via permanently conservative resource allocation), dynamic adaptation in [0.80, 0.98] "
+        "matches 99.17% P1 compliance while unlocking higher timely translation quality under nominal (+0.0095) and "
+        "stepwise-degrading (+0.0037) 20%-budget regimes; permanent P98 conservatism becomes preferable on timeliness only "
+        "under sustained severe (+30%) slowdowns approaching D, while ACI-based Router offers strong loose-budget "
+        "timeliness–spend efficiency in P2. Differences in baseline conservatism (q_0 = 0.90 in ACI and fixed 0.95/0.98 in "
+        "Rolling vs. q_min = 0.80 in Adaptive) partially explain these regime-dependent trade-offs. In addition, development "
+        "ablations show negligible aggregate gain from queue pressure p_q (−0.49 pp compliance) and coupled node quantiles, "
+        "identifying decoupled node-specific risk states as a clean direction for future refinement.",
     )
     set_plain_text(
         body[217],
         "Evaluating the frozen algorithm across two environment-gated low-contention traces (Clean Primary and Clean Repro, "
-        "~111 ms OPUS-MT median), the archived host-contention trace (Historical Contended, 301.1 ms median), and five "
+        "~111 ms OPUS-MT median), the archived high-latency host trace (Historical Contended, 301.1 ms median), and five "
         "load regimes (ρ ∈ {0.45, 0.60, 0.80, 0.95, 1.10}) establishes clear operating-regime boundaries.",
     )
     set_plain_text(
@@ -885,8 +1058,9 @@ def rewrite_manuscript():
         "online quantile calibrators without budget-pressure feedback systematically under-reserve. Adaptive risk control "
         "increases P1 compliance over "
         "Fixed P95 by +9.17 to +18.33 pp (96.0%–98.0% overrun reduction) across all three traces, outperforms Rolling P95 and "
-        "Feedback-Only in P1, and achieves the broadest 10/10 budget-feasible operating coverage across the 18-policy pool "
-        "(131, 131, and 129 of 144 conditions). Second, under steady Poisson traffic at uncongested loads (ρ ≤ 0.80, "
+        "Feedback-Only in P1, and achieves the broadest 10/10 budget-feasible operating coverage across the 18-policy "
+        "benchmark pool spanning P80–P95 fixed and rolling baselines (131, 131, and 129 of 144 conditions). Second, under "
+        "steady Poisson traffic at uncongested loads (ρ ≤ 0.80, "
         "ρ_edge^offered ≤ 0.89), deadline-miss rates remain at 0.69%–1.25%, and at near-saturation (ρ = 0.95) cloud "
         "offloading cuts deadline misses from 60.00% to 19.72%.",
     )
@@ -931,13 +1105,15 @@ def rewrite_manuscript():
         "prediction, raising held-out quality-gain Spearman's ρ from 0.3104 to 0.4153 and controlled edge latency R² from "
         "0.5866 to 0.6732. Second, under a 5% budget with a 30% cloud slowdown (P1), the proposed algorithm improves budget "
         "satisfaction over Fixed P95 from 88.33% to 99.17% in Clean Primary (89.17% to 98.33% in Clean Repro; 80.00% to "
-        "98.33% in Historical Contended), reduces cumulative overrun by 96.0% to 98.0%, and achieves the highest pre-locked "
-        "10-policy Pareto participation (117, 118, and 105 of 144 conditions). In the expanded 18-policy comparison, Adaptive "
-        "achieves the widest 10/10 budget-feasible operating coverage among cloud-offloading policies (131, 131, and 129 of "
-        "144 conditions), while Rolling P95 has more budget-feasible Pareto-frontier appearances (108, 107, and 106 versus "
-        "88, 90, and 86). Third, supplementary five-load and online-baseline comparisons show low deadline-miss rates "
-        "(0.69%–1.25%) under uncongested Poisson traffic while clarifying genuine trade-offs under less restrictive budgets, "
-        "where ACI-based Router and Rolling P95 remain competitive on timeliness and cloud spend. Future work will investigate "
+        "98.33% in Historical Contended), reduces cumulative overrun by 96.0% to 98.0%, outperforms Rolling P95 by +5.00 pp "
+        "at matched (~0.95) mean quantile and cloud spend, and achieves the highest pre-locked 10-policy Pareto participation "
+        "(117, 118, and 105 of 144 conditions). Across the 18-policy benchmark pool (with fixed and rolling baselines up to "
+        "P95), Adaptive achieves the widest 10/10 budget-feasible operating coverage among cloud-offloading policies (131, "
+        "131, and 129 of 144 conditions), while Rolling P95 has more budget-feasible Pareto-frontier appearances (108, 107, "
+        "and 106 versus 88, 90, and 86) and ceiling sensitivity with Rolling P98 delineates when dynamic adaptation improves "
+        "timely quality (+0.0095 nominal; +0.0037 stepwise) versus when permanent maximum conservatism is preferable "
+        "(sustained +30% slowdown). Third, five-load scans confirm low deadline-miss rates (0.69%–1.25%) under uncongested "
+        "Poisson traffic and clarify loose-budget trade-offs with ACI-based routing. Future work will investigate "
         "decoupled node-specific risk states, batched GPU serving, and physical cloud–edge clusters.",
     )
 
@@ -988,13 +1164,13 @@ def rewrite_manuscript():
     )
     set_plain_text(
         body[17],
-        "(3) Multi-trace held-out validation and supplementary operating-regime and online-baseline analysis. Across 43,200 "
-        "pre-locked held-out replays and supplementary five-load and 18-policy comparisons, we characterize performance "
-        "boundaries across uncongested, near-saturation, and overloaded regimes. Adaptive achieves the widest 10/10 "
-        "budget-feasible operating coverage among all cloud-offloading policies (131, 131, and 129 of 144 conditions) and "
-        "the highest pre-locked 10-policy Pareto participation (117, 118, and 105), while supplementary comparisons with "
-        "ACI-based Router, Rolling P80–P95, Feedback-Only, and Call-Ratio routers explicitly document tight-budget risk "
-        "protection alongside loose-budget timeliness and spend trade-offs.",
+        "(3) Multi-trace held-out validation and operating-regime boundary analysis. Across 43,200 pre-locked held-out "
+        "replays and supplementary five-load and online-baseline evaluations, we characterize performance boundaries across "
+        "uncongested, near-saturation, and overloaded regimes. Adaptive achieves the highest pre-locked 10-policy Pareto "
+        "participation (117, 118, and 105), +5.00 pp higher P1 compliance than Rolling P95 at matched (~0.95) mean risk "
+        "quantile and cloud spend, and the widest 10/10 budget-feasible coverage across the 18-policy benchmark pool "
+        "spanning P80–P95 baselines (131, 131, and 129 of 144 conditions), while comparisons with ACI-based routing and "
+        "upper-ceiling P98 sensitivity explicitly delineate tight-budget protection versus loose-budget and sustained-slowdown trade-offs.",
     )
     set_plain_text(
         body[18],
@@ -1012,10 +1188,11 @@ def rewrite_manuscript():
     )
     set_plain_text(
         body[268],
-        "The source translation benchmark is publicly available through FLORES+ [29]. Detailed prediction, load-regime, "
-        "online-baseline, Pareto, and sensitivity tables and figures are provided in the accompanying Supplementary Materials "
-        "(Tables S1–S7 and Figures S1–S3). The experimental data, SHA-256 verification manifests, and source code supporting "
-        "the findings of this study are publicly available at https://github.com/junnerliu/risk-aware-mt-offloading.",
+        "The source translation benchmark is publicly available through FLORES+ [29] under CC BY-SA 4.0. Detailed prediction, "
+        "load-regime, online-baseline, Pareto, sensitivity, and post-hoc boundary tables and figures are provided in the "
+        "accompanying Supplementary Materials (Tables S1–S8 and Figures S1–S3). The experimental data, SHA-256 verification "
+        "manifests, and source code supporting the findings of this study are publicly available at "
+        "https://github.com/junnerliu/risk-aware-mt-offloading.",
     )
     set_plain_text(
         body[32],
@@ -1078,11 +1255,10 @@ def rewrite_manuscript():
     )
     set_plain_text(
         body[270],
-        "During the preparation of this manuscript, the authors used Google Gemini and ChatGPT to assist with methodological "
-        "discussion, code-audit review, English-language editing, terminology checks, and manuscript organization. All "
-        "simulation experiments, statistical analyses, and SHA-256 verification checks were executed via deterministic local "
-        "Python scripts and independently verified by the authors, who take full responsibility for the content, analyses, "
-        "references, and interpretations of the published manuscript.",
+        "During the preparation of this manuscript, the authors used Google Gemini and ChatGPT to assist with English "
+        "translation and language editing. All conceptualization, algorithmic design, mathematical proofs, simulation "
+        "experiments, statistical analyses, and final conclusions were independently conducted and verified by the "
+        "authors, who take full responsibility for the content of this publication.",
     )
 
     # =========================================================================

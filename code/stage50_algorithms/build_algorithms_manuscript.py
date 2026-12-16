@@ -190,43 +190,77 @@ def update_complexity_omml(eq_tbl):
     outer_e.insert(1, deepcopy(inner_runs[1]))
 
 
-def split_wide_equations_omml(eq8_tbl, eq30_tbl):
-    """Split wide single-line display equations (8) and (30) into clean 2-line / 3-row OMML structures
+def split_wide_equations_omml(eq8_tbl, eq15_tbl, eq28_tbl, eq30_tbl):
+    """Split wide single-line display equations (8), (28), and (30) natively in OMML and tighten (15)
     so they never overflow a 3.5-inch IEEE two-column layout in Word or any PDF renderer.
     """
-    # 1. Equation (8): split u_{c,i}, v_{c,i} (children 0..14) onto line 1 and η_i^u, η_i^v ~ N(0, σ_s^2/2) (16..23) onto line 2
+    # 1. Equation (8): split into 3 stacked lines: u_{c,i} (0..6), v_{c,i} (8..14), noise distribution (16..23)
     tc_mid8 = eq8_tbl.findall(w_tag("tr"))[0].findall(w_tag("tc"))[1]
     p1 = tc_mid8.find(w_tag("p"))
     om1 = p1.xpath(".//m:oMath", namespaces=NS)[0]
-    ch8 = list(om1)
-    if len(ch8) == 24:
+    if len(list(om1)) == 24:
         p2 = deepcopy(p1)
+        p3 = deepcopy(p1)
         om2 = p2.xpath(".//m:oMath", namespaces=NS)[0]
-        for c in list(om1)[15:]:
+        om3 = p3.xpath(".//m:oMath", namespaces=NS)[0]
+        for c in list(om1)[7:]:
             om1.remove(c)
-        for c in list(om2)[:16]:
+        for c in list(om2)[15:]:
             om2.remove(c)
+        for c in list(om2)[:8]:
+            om2.remove(c)
+        for c in list(om3)[:16]:
+            om3.remove(c)
         tc_mid8.append(p2)
+        tc_mid8.append(p3)
 
-    # 2. Equation (30): split long 'if ...' conjunction in mr[0] into two rows inside the piecewise brace
+    # 2. Equation (15): replace wide quad spaces (\u2001) with compact spaces (\u2004) so row 0 fits 3.5 in cleanly
+    for t_el in eq15_tbl.xpath(".//m:t", namespaces=NS):
+        if t_el.text and "\u2001" in t_el.text:
+            t_el.text = t_el.text.replace("\u2001", "\u2004")
+
+    # 3. Equation (28): split T_{c,i} = (t-a_i) + tau_pi + r_i (0..6) and + W_{c,i}(m_{c,i}) + c_{c,i} + m_{c,i} + m_{n,i} (7..16)
+    tc_mid28 = eq28_tbl.findall(w_tag("tr"))[0].findall(w_tag("tc"))[1]
+    p28_1 = tc_mid28.find(w_tag("p"))
+    om28_1 = p28_1.xpath(".//m:oMath", namespaces=NS)[0]
+    if len(list(om28_1)) == 17:
+        p28_2 = deepcopy(p28_1)
+        om28_2 = p28_2.xpath(".//m:oMath", namespaces=NS)[0]
+        for c in list(om28_1)[7:]:
+            om28_1.remove(c)
+        for c in list(om28_2)[:7]:
+            om28_2.remove(c)
+        tc_mid28.append(p28_2)
+
+    # 4. Equation (30): split long 'if ...' conjunction in mr[0] into 4 ordered rows inside <m:m>
+    # IMPORTANT: parent <m:m> has <m:mPr> at index 0, so always insert relative to list(parent).index(mr0)!
     mrs30 = eq30_tbl.xpath(".//m:mr", namespaces=NS)
     if len(mrs30) == 2:
         mr0 = mrs30[0]
+        parent_m = mr0.getparent()
+        mr0_idx = list(parent_m).index(mr0)
         es0 = mr0.findall(f"{{{M_NS}}}e")
         e_cond = es0[1]
-        cond_ch = list(e_cond)
-        if len(cond_ch) >= 15:
-            mr_cont = deepcopy(mr0)
-            es_cont = mr_cont.findall(f"{{{M_NS}}}e")
-            # Clear left column ("1,") in continuation row
-            for c in list(es_cont[0]):
-                es_cont[0].remove(c)
-            # Keep indices 0..7 in row 0, and indices 8..end in continuation row
-            for c in list(e_cond)[8:]:
+        if len(list(e_cond)) == 22:
+            # Row slices: [0:4] "if g_i > 0 ", [4:8] "∧ (Γ_i ≥ θ_g ∨ T_{e,i} > D) ",
+            #             [8:13] "∧ T_{c,i} ≤ D ", [13:22] "∧ c_{c,i} + m_{c,i} ≤ B_rem(t),"
+            slices = [(4, 8), (8, 13), (13, 22)]
+            cont_rows = []
+            for lo, hi in slices:
+                mr_c = deepcopy(mr0)
+                es_c = mr_c.findall(f"{{{M_NS}}}e")
+                for c in list(es_c[0]):
+                    es_c[0].remove(c)
+                ch_c = list(es_c[1])
+                for c in ch_c[hi:]:
+                    es_c[1].remove(c)
+                for c in ch_c[:lo]:
+                    es_c[1].remove(c)
+                cont_rows.append(mr_c)
+            for c in list(e_cond)[4:]:
                 e_cond.remove(c)
-            for c in list(es_cont[1])[:8]:
-                es_cont[1].remove(c)
-            mr0.getparent().insert(1, mr_cont)
+            for offset, mr_c in enumerate(cont_rows, start=1):
+                parent_m.insert(mr0_idx + offset, mr_c)
 
 
 def add_panda_to_table_1(tbl1):
@@ -715,8 +749,8 @@ def rewrite_manuscript():
     # =========================================================================
     # STEP 3: Chapter 5 edits + New Section 5.9 + Figure 6 + Table 13
     # =========================================================================
-    # Split wide display equations (8) and (30) natively in OMML and insert Panda et al. [7] into Table 1
-    split_wide_equations_omml(body[67], body[139])
+    # Split wide display equations (8), (15), (28), and (30) natively in OMML and insert Panda et al. [7] into Table 1
+    split_wide_equations_omml(body[67], body[86], body[134], body[139])
     add_panda_to_table_1(body[36])
     # Expand first-use acronyms cleanly: SLO in [031], COMET in [049], RTT in [068], MAE in [103], HY-MT1.5 repo & FLORES+ isolation in [103]/[155]
     for t_el in body[31].iter():
@@ -743,9 +777,12 @@ def rewrite_manuscript():
         "FP32 greedy decoding), NLLB-200-distilled-600M (facebook/nllb-200-distilled-600M [30], revision f8d333a0), and "
         "HY-MT1.5-1.8B (tencent/HY-MT1.5-1.8B, revision dbad0378, BF16 official sampling configuration: top-k = 20, "
         "top-p = 0.6, temperature = 0.7, repetition penalty = 1.05), from which OPUS-MT and HY-MT1.5 are selected as the "
-        "edge–cloud pair. No translation model weights are pretrained or fine-tuned on FLORES+ [29]; external scalar "
-        "routing regressors are fitted strictly on 917 article-grouped dev sentences, isolated at the source-article level "
-        "from the 598-sentence devtest development cohort and the 414-sentence final held-out cohort.",
+        "edge–cloud pair. All inference measurements run locally using Metal Performance Shaders (MPS) with batch size 1, "
+        "a maximum generation length of 256 new tokens, and three repetitions per sentence. Translation quality is evaluated "
+        "using COMET-DA [27], sentence-level chrF++ [31], and corpus BLEU [32], with the latter two metrics computed using "
+        "SacreBLEU [33]. No translation model weights are pretrained or fine-tuned on FLORES+ [29]; external scalar routing "
+        "regressors are fitted strictly on 917 article-grouped dev sentences, isolated at the source-article level from the "
+        "598-sentence devtest development cohort and the 414-sentence final held-out cohort.",
     )
     # Clarify offline Table 7 20%-additional-over-edge budget vs online Table 4/8+ 20%-of-nominal-cloud budget
     for t_el in body[178].iter():
@@ -863,14 +900,15 @@ def rewrite_manuscript():
         "comparison (feasible counts in parentheses).",
     )
 
-    # Clarify Figure 5 caption (axis break, faint infeasible markers, and pooled overrun bar definition)
+    # Clarify Figure 5 caption to accurately match the actual 4-panel scatter plot in Fig5.png
     for r in body[211].findall(w_tag("r")):
         t_el = r.find(w_tag("t"))
         if t_el is not None and t_el.text and t_el.text.startswith("Figure 5."):
             t_el.text = (
-                "Figure 5. Quality–latency–compute trade-offs in Clean Primary: (a,c) P1 (5% budget, +30% cloud time; "
-                "33.71% Adaptive late rate); (b,d) P2 (20% budget, step change). Broken axes separate All HY-MT1.5; "
-                "semi-transparent markers denote policies with <100% slice compliance, and overrun bars sum max(0, C − B) across 120 replays."
+                "Figure 5. Quality–latency–compute trade-offs in Clean Primary. Panels (a) and (c) show P1 (5% budget, "
+                "+30% cloud time), and panels (b) and (d) show P2 (20% budget, step change). Broken horizontal axes omit "
+                "empty intervals between the zero-cloud All OPUS-MT baseline and cloud-offloading policies. Faded markers "
+                "indicate at least one budget overrun across 120 replays."
             )
             break
 

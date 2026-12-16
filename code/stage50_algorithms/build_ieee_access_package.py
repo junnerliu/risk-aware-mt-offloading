@@ -487,9 +487,14 @@ def apply_ieee_cross_refs_in_element(elem):
 
 def resize_equation_table(tbl_elem):
     """Resize 3-column OMML equation table from 8312 dxa to 5160 dxa (3.583 in single IEEE column)."""
-    eq_txt = ptext(tbl_elem)
-    is_wide_eq = any(tag in eq_txt for tag in ("(8)", "(11)", "(15)", "(21)", "(23)", "(24)", "(26)", "(28)", "(30)"))
-    math_sz = "17" if is_wide_eq else "18"
+    tcs_chk = tbl_elem.xpath("./w:tr/w:tc", namespaces=NS)
+    eq_num = ptext(tcs_chk[2]).strip() if len(tcs_chk) == 3 else ""
+    if eq_num in ("(15)", "(23)", "(24)", "(26)"):
+        math_sz = "15"
+    elif eq_num in ("(8)", "(11)", "(21)", "(28)", "(30)"):
+        math_sz = "17"
+    else:
+        math_sz = "18"
 
     new_widths = [0, 4620, 540]  # 0 + 4620 + 540 = 5160 dxa
     tbl_pr = tbl_elem.find(w_tag("tblPr"))

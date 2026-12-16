@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-12-16T09:27:35+08:00",
+  "verified_at": "2026-12-16T10:51:34+08:00",
   "protocol_sha256": "2177c881a3ba01e981f7105a1c51fa864a53567fb0acdc8b1aede1d123d5f4b9",
   "upstream_immutability_verification": {
     "manifest_sha256": {
@@ -41,9 +41,9 @@
   "deliverables_sha256": {
     "02_实验代码/Algorithms补充实验/analyze50.py": "fb4ae54693496ef48bc191c517c63a96b2b45bd085bcb1af4b36ccd4c251185d",
     "02_实验代码/Algorithms补充实验/baselines50.py": "4631bd0f8d78d9ddd20c5df4d19f6de9b27cb68c6fe4267f6ece7c015de7f9e1",
-    "02_实验代码/Algorithms补充实验/build_algorithms_manuscript.py": "71aff46a8b58dc13f8c547354864cac2c4eb703a1b9f5fae2b08e031ff3b3800",
+    "02_实验代码/Algorithms补充实验/build_algorithms_manuscript.py": "481c8109a5898d2adc7f7b9e5c5f6d5033b1f373a53f15cd52ffa5f41035a78f",
     "02_实验代码/Algorithms补充实验/build_cover_letter_and_figs.py": "d21975cbf3503aae1ac8c68fc56bb23fb89587b5afa78ff96daffe9f2099dc20",
-    "02_实验代码/Algorithms补充实验/build_ieee_access_package.py": "aa1db0e2aac456c50cdf600ec5f65ab2f01caf93b5215ae1c8632a42a5e051f1",
+    "02_实验代码/Algorithms补充实验/build_ieee_access_package.py": "41f7ebb8d125ec06e3c98afc1abf4c1056343cedbf7f79958a341f46b416c2a0",
     "02_实验代码/Algorithms补充实验/build_supplementary_materials.py": "a84339b1f3b776663b644fc0be67a3f451f61ef1bd3d85f76e7f9074cefa523f",
     "02_实验代码/Algorithms补充实验/evidence50.py": "4cfaef72a9e52cb435f865ba7f154a0d3c5684ff9c791b3720dc3c325f37a8cb",
     "02_实验代码/Algorithms补充实验/figures50.py": "0a8b5e1f65a98a0833200a799449e51bb6105f25169242ea904cba1ec34f8f24",
